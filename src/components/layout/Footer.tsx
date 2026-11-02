@@ -40,7 +40,7 @@ export function Footer() {
                 <Github className="w-4 h-4" />
               </a>
               <a
-                href="https://www.linkedin.com/in/diinikahiye/"
+                href="https://www.linkedin.com/in/dinikahie/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded-md bg-muted/50 hover:bg-primary/20 hover:text-primary transition-all"

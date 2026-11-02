@@ -211,7 +211,7 @@ export default function Contact() {
                 <Github className="w-5 h-5" />
               </a>
               <a
-                href="https://www.linkedin.com/in/diinikahiye/"
+                href="https://www.linkedin.com/in/dinikahie/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-12 h-12 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"

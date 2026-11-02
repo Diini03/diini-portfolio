@@ -42,7 +42,7 @@ const shell = (title: string, inner: string) => `
       <p style="margin:0;font-size:13px">
         <a href="https://www.diinikahiye.online" style="color:#18181b;text-decoration:none">diinikahiye.online</a>
         <span style="color:#d4d4d8">&nbsp;/&nbsp;</span>
-        <a href="https://www.linkedin.com/in/diinikahiye/" style="color:#18181b;text-decoration:none">LinkedIn</a>
+        <a href="https://www.linkedin.com/in/dinikahie/" style="color:#18181b;text-decoration:none">LinkedIn</a>
         <span style="color:#d4d4d8">&nbsp;/&nbsp;</span>
         <a href="https://github.com/Diini03" style="color:#18181b;text-decoration:none">GitHub</a>
       </p>

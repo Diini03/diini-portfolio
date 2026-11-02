@@ -64,7 +64,7 @@ npm run dev
 
 * Portfolio: https://www.diinikahiye.online/
 * GitHub: https://github.com/Diini03
-* LinkedIn: https://www.linkedin.com/in/diinikahiye/
+* LinkedIn: https://www.linkedin.com/in/dinikahie/
 * Medium: https://medium.com/@diiniyare74
 
 ---

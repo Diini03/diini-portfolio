@@ -78,7 +78,7 @@ export const cv: CVData = {
   email: "diiniyare74@gmail.com",
   phone: "+252 612 039 107",
   links: [
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/diinikahiye/" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/dinikahie/" },
     { label: "Portfolio", href: "https://diini.lovable.app" },
     { label: "GitHub", href: "https://github.com/diiniyare" },
   ],

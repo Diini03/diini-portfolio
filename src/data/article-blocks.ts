@@ -83,7 +83,7 @@ export const articleBlocks: Record<string, EditorialBlock[]> = {
     {
       type: "callout",
       title: "About this series",
-      body: "Part of the Raw Data to Insights series. Projects on GitHub and LinkedIn — linkedin.com/in/diinikahiye · diinikahiye.online",
+      body: "Part of the Raw Data to Insights series. Projects on GitHub and LinkedIn — linkedin.com/in/dinikahie · diinikahiye.online",
     },
   ],
 
