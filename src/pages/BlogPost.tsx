@@ -132,7 +132,7 @@ So what is a model, exactly? A model is a system trained on data to recognize pa
     readTime: "4 min read",
     category: "data-analysis",
     tags: ["data-analysis", "data-quality", "fundamentals"],
-    linkedinUrl: "https://www.linkedin.com/in/diinikahiye/",
+    linkedinUrl: "https://www.linkedin.com/in/dinikahie/",
     content: `At first, every dataset looks promising. Thousands of rows. Dozens of columns. The file opens cleanly. You think the hard part is over.
 
 Then you try to actually use it.
@@ -158,7 +158,7 @@ Tools come later. SQL, Pandas, Power BI — none of them save you if the input i
     readTime: "5 min read",
     category: "machine-learning",
     tags: ["machine-learning", "model-training", "fundamentals"],
-    linkedinUrl: "https://www.linkedin.com/in/diinikahiye/",
+    linkedinUrl: "https://www.linkedin.com/in/dinikahie/",
     content: `Machine learning models learn the way people do — by being wrong first.
 
 Early in training, predictions are weak. The model has seen the world for a few thousand examples and its understanding of the patterns is closer to a guess than a judgment. So it predicts, it misses, and then the interesting part begins.
@@ -182,7 +182,7 @@ This is the quiet engine behind every model you trust: predict, fail, measure th
     readTime: "5 min read",
     category: "machine-learning",
     tags: ["machine-learning", "predictions", "explainability"],
-    linkedinUrl: "https://www.linkedin.com/in/diinikahiye/",
+    linkedinUrl: "https://www.linkedin.com/in/dinikahie/",
     content: `Why should anyone trust a number a machine learning model produces?
 
 It's a fair question — especially now, when those numbers are quietly driving real decisions inside companies. Who gets the loan. Which email is spam. Which customer is about to churn. If the only thing you can see is the output, the whole thing can feel like a black box.

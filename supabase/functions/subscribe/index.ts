@@ -43,7 +43,7 @@ function welcomeHtml(unsubUrl: string) {
 <tr><td style="padding:0 28px 26px;">
   <div style="border-top:1px solid #e6e7ec;padding-top:22px;">
     <p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#3b4050;">I post most often on <strong>LinkedIn</strong> and build in the open on <strong>GitHub</strong> — come say hi:</p>
-    ${link("https://www.linkedin.com/in/diinikahiye/", "LinkedIn")}${link("https://github.com/Diini03", "GitHub")}${link(`${SITE}/projects`, "Projects")}
+    ${link("https://www.linkedin.com/in/dinikahie/", "LinkedIn")}${link("https://github.com/Diini03", "GitHub")}${link(`${SITE}/projects`, "Projects")}
   </div>
 </td></tr>
 <tr><td style="padding:0 28px 28px;">

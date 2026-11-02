@@ -93,7 +93,7 @@ export const blogPosts: BlogPost[] = [
     date: "2026-05-12",
     readTime: "4 min read",
     tags: ["data-analysis", "data-quality", "fundamentals"],
-    linkedinUrl: "https://www.linkedin.com/in/diinikahiye/",
+    linkedinUrl: "https://www.linkedin.com/in/dinikahie/",
     source: "linkedin",
   },
   {
@@ -105,7 +105,7 @@ export const blogPosts: BlogPost[] = [
     date: "2026-04-28",
     readTime: "5 min read",
     tags: ["machine-learning", "model-training", "fundamentals"],
-    linkedinUrl: "https://www.linkedin.com/in/diinikahiye/",
+    linkedinUrl: "https://www.linkedin.com/in/dinikahie/",
     source: "linkedin",
   },
   {
@@ -117,7 +117,7 @@ export const blogPosts: BlogPost[] = [
     date: "2026-04-10",
     readTime: "5 min read",
     tags: ["machine-learning", "predictions", "explainability"],
-    linkedinUrl: "https://www.linkedin.com/in/diinikahiye/",
+    linkedinUrl: "https://www.linkedin.com/in/dinikahie/",
     source: "linkedin",
   },
   {

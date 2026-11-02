@@ -60,7 +60,7 @@ export default function Home() {
             </a>
             <span className="text-muted-foreground/40">·</span>
             <a
-              href="https://www.linkedin.com/in/diinikahiye/"
+              href="https://www.linkedin.com/in/dinikahie/"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 text-primary hover:underline transition-colors"

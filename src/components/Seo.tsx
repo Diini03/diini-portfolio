@@ -73,7 +73,7 @@ export const personJsonLd = {
   address: { "@type": "PostalAddress", addressLocality: "Mogadishu", addressCountry: "SO" },
   sameAs: [
     "https://github.com/Diini03",
-    "https://www.linkedin.com/in/diinikahiye/",
+    "https://www.linkedin.com/in/dinikahie/",
     "https://medium.com/@diiniyare74",
     "https://substack.com/@diinimkahiye",
     "https://x.com/DiiniCade0",
