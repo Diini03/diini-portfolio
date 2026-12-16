@@ -43,7 +43,7 @@ export function FeaturedProjectCard({
       </div>
       <div className="p-6 md:p-7">
         <div className="flex items-start justify-between gap-4 mb-3">
-          <p className="text-[10px] tracking-[0.18em] uppercase text-primary/80">
+          <p className="text-xs tracking-[0.18em] uppercase text-primary/80">
             {category}
           </p>
           <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all" />

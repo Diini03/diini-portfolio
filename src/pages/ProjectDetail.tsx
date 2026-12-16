@@ -80,7 +80,7 @@ export default function ProjectDetail() {
           </div>
         )}
 
-        <h1 className="text-2xl md:text-3xl font-bold text-primary mb-4">{title}</h1>
+        <h1 className="text-2xl md:text-4xl font-bold text-foreground mb-4">{title}</h1>
 
         <p className="text-muted-foreground text-sm leading-relaxed mb-6 whitespace-pre-line">{description}</p>
 

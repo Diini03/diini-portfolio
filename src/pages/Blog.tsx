@@ -4,6 +4,7 @@ import { ArrowLeft, Search, Calendar, Clock, ArrowRight, Linkedin } from "lucide
 import { Seo } from "@/components/Seo";
 import { SubstackIcon } from "@/components/SubstackIcon";
 import { SUBSTACK_URL } from "@/lib/links";
+import { LogoMark } from "@/components/LogoMark";
 import { SubscribeForm } from "@/components/SubscribeForm";
 import { useContent } from "@/content/useContent";
 import { labelize, postReadTime, sortPosts } from "@/content/helpers";
@@ -41,7 +42,7 @@ export default function Blog() {
         description="Essays and short reads on data quality, machine learning fundamentals, SQL and building a data career — written for beginners and practitioners."
         path="/blog"
       />
-      <div className="max-w-4xl mx-auto px-6 py-12 overflow-hidden">
+      <div className="max-w-5xl mx-auto px-6 py-12 overflow-hidden">
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8"
@@ -53,7 +54,7 @@ export default function Blog() {
         <div className="mb-10">
           <div className="flex items-center justify-between flex-wrap gap-3 mb-3">
             <div className="flex items-baseline gap-3">
-              <h1 className="text-3xl font-bold text-primary">Writing</h1>
+              <h1 className="text-3xl md:text-4xl font-bold text-foreground">Writing</h1>
               <span className="text-xs font-mono text-muted-foreground/70">{allPosts.length} posts</span>
             </div>
             <a
@@ -71,8 +72,6 @@ export default function Blog() {
             Everything I publish also goes out on Substack — get it straight to your inbox.
           </p>
         </div>
-
-        <SubscribeForm source="blog" className="mb-8" />
 
         <div className="relative mb-5">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -100,7 +99,7 @@ export default function Blog() {
                 }`}
               >
                 {labelize(category)}
-                <span className={`text-[10px] font-mono ${isActive ? "text-primary/70" : "text-muted-foreground/60"}`}>{count}</span>
+                <span className={`text-xs font-mono ${isActive ? "text-primary/70" : "text-muted-foreground/60"}`}>{count}</span>
               </button>
             );
           })}
@@ -115,7 +114,7 @@ export default function Blog() {
                 year: "numeric",
               });
               const isCarousel = post.details.format === "carousel";
-              const showCover = isCarousel || (!!post.cover_url && post.details.source !== "medium");
+              const coverImage = post.cover_url && (isCarousel || post.details.source !== "medium") ? post.cover_url : null;
               return (
                 <Link
                   key={post.slug}
@@ -124,29 +123,35 @@ export default function Blog() {
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
                   <article className="h-full flex flex-col rounded-lg border border-border/60 bg-card/50 hover:bg-card hover:border-primary/40 transition-all overflow-hidden">
-                    {showCover && (
-                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-secondary/40 border-b border-border/50">
-                        {post.cover_url ? (
+                    {/* Every card gets the same cover area so rows line up. */}
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-secondary/40 border-b border-border/50">
+                        {coverImage ? (
                           <img
                             decoding="async"
-                            src={post.cover_url}
-                            alt={post.title}
+                            src={coverImage}
+                            alt=""
                             loading="lazy"
-                            className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                            className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
                           />
                         ) : (
-                          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-secondary/40 to-transparent" />
+                          <div className="absolute inset-0 bg-grid flex items-center justify-center bg-gradient-to-br from-primary/10 via-secondary/30 to-transparent">
+                            <LogoMark className="w-14 h-14 opacity-50 group-hover:opacity-80 transition-opacity" title="" />
+                          </div>
+                        )}
+                        {!isCarousel && (
+                          <span className="absolute top-2 left-2 inline-flex items-center px-1.5 py-0.5 rounded bg-background/85 backdrop-blur text-[11px] font-mono uppercase tracking-[0.15em] text-foreground/80 border border-border/60">
+                            {post.details.source === "medium" ? "Medium" : "Article"}
+                          </span>
                         )}
                         {isCarousel && post.details.source === "linkedin" && (
-                          <span className="absolute top-2 left-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-background/85 backdrop-blur text-[9px] font-mono uppercase tracking-[0.15em] text-foreground/80 border border-border/60">
+                          <span className="absolute top-2 left-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-background/85 backdrop-blur text-[11px] font-mono uppercase tracking-[0.15em] text-foreground/80 border border-border/60">
                             <Linkedin className="w-2.5 h-2.5 text-[#0A66C2]" />
                             Carousel
                           </span>
                         )}
-                      </div>
-                    )}
+                    </div>
                     <div className="flex-1 flex flex-col p-4">
-                      <div className="flex items-center gap-2 mb-3 text-[10px] tracking-[0.15em] uppercase text-muted-foreground/70">
+                      <div className="flex items-center gap-2 mb-3 text-xs tracking-[0.15em] uppercase text-muted-foreground/70">
                         <span>{labelize(post.category)}</span>
                         <span className="opacity-50">·</span>
                         <span className="inline-flex items-center gap-1 normal-case tracking-normal">
@@ -155,11 +160,11 @@ export default function Blog() {
                         </span>
                       </div>
 
-                      <h3 className="text-[15px] font-semibold leading-snug text-foreground group-hover:text-primary transition-colors mb-2 line-clamp-2">
+                      <h3 className="text-base font-semibold leading-snug text-foreground group-hover:text-primary transition-colors mb-2 line-clamp-2">
                         {post.title}
                       </h3>
 
-                      <p className="text-[13px] leading-relaxed text-muted-foreground mb-4 line-clamp-4 flex-1">{post.excerpt}</p>
+                      <p className="text-sm leading-relaxed text-muted-foreground mb-4 line-clamp-3 flex-1">{post.excerpt}</p>
 
                       <div className="flex items-center justify-between mt-auto pt-3 border-t border-border/40">
                         <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
@@ -194,6 +199,8 @@ export default function Blog() {
             </button>
           </div>
         )}
+
+        <SubscribeForm source="blog" className="mt-14" />
       </div>
     </div>
   );

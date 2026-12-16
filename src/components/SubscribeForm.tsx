@@ -63,8 +63,8 @@ export function SubscribeForm({ source = "site", className = "" }: { source?: st
         <div className="terminal-dot terminal-dot-orange" />
         <div className="terminal-dot terminal-dot-blue" />
         <div className="terminal-dot terminal-dot-purple" />
-        <span className="ml-2 text-[10px] font-mono text-muted-foreground tracking-wide">~/subscribe</span>
-        <span className="ml-auto text-[10px] font-mono uppercase tracking-[0.2em] text-primary/80">
+        <span className="ml-2 text-xs font-mono text-muted-foreground tracking-wide">~/subscribe</span>
+        <span className="ml-auto text-xs font-mono uppercase tracking-[0.2em] text-primary/80">
           broadcast
         </span>
       </div>
@@ -149,7 +149,7 @@ export function SubscribeForm({ source = "site", className = "" }: { source?: st
 
         {/* right — why subscribe */}
         <div className="p-5">
-          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary mb-3">Why subscribe?</p>
+          <p className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-3">Why subscribe?</p>
           <ul className="space-y-2">
             {PERKS.map((perk) => (
               <li key={perk} className="flex items-start gap-2 text-xs text-foreground/90 leading-relaxed">
@@ -161,7 +161,7 @@ export function SubscribeForm({ source = "site", className = "" }: { source?: st
           <p className="mt-4 text-[11px] text-muted-foreground leading-relaxed">
             One email when something's worth your time — no spam, unsubscribe anytime.
           </p>
-          <p className="mt-3 font-mono text-[10px] text-muted-foreground/70 truncate">
+          <p className="mt-3 font-mono text-xs text-muted-foreground/70 truncate">
             $ spam --filter=<span className="text-primary/80">always-on</span>
           </p>
         </div>

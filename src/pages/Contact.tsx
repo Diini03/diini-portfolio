@@ -97,7 +97,7 @@ export default function Contact() {
         description="Get in touch about data analysis, Power BI dashboards, machine learning projects or collaborations."
         path="/contact"
       />
-      <div className="max-w-4xl mx-auto px-6 py-12">
+      <div className="max-w-5xl mx-auto px-6 py-12">
         {/* Back Link */}
         <Link
           to="/"
@@ -108,7 +108,7 @@ export default function Contact() {
         </Link>
 
         {/* Title */}
-        <h1 className="text-2xl font-bold mb-2">
+        <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
           Get in <span className="text-primary">Touch</span>
         </h1>
         <p className="text-muted-foreground text-sm mb-10">

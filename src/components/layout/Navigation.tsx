@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Menu, X, ArrowRight, FileText } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useResumeUrl } from "@/content/useContent";
+import { LogoMark } from "@/components/LogoMark";
 
 const navItems = [
   { label: "About", path: "/about" },
@@ -12,11 +13,7 @@ const navItems = [
   { label: "Contact", path: "/contact" },
 ];
 
-interface NavigationProps {
-  onLogoClick?: () => void;
-}
-
-export function Navigation({ onLogoClick }: NavigationProps) {
+export function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
   const RESUME_URL = useResumeUrl();
@@ -37,11 +34,11 @@ export function Navigation({ onLogoClick }: NavigationProps) {
   return (
     <>
       <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
-        <div className="max-w-4xl mx-auto px-6">
+        <div className="max-w-5xl mx-auto px-6">
           <div className="flex items-center justify-between h-14">
-            <Link to="/" className="text-lg font-mono text-foreground flex items-center" onClick={onLogoClick}>
-              <span className="text-muted-foreground">~/</span>
-              <span className="text-primary animate-pulse">|</span>
+            <Link to="/" className="flex items-center gap-2 text-foreground" aria-label="Diini Kahiye, home">
+              <LogoMark className="w-7 h-7" title="" />
+              <span className="font-display font-semibold tracking-tight text-[15px]">Diini Kahiye</span>
             </Link>
 
             <div className="hidden md:flex items-center gap-8">

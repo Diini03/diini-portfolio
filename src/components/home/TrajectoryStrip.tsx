@@ -107,7 +107,7 @@ export function TrajectoryStrip() {
                       {item.date}
                     </span>
                   </div>
-                  <p className="text-[10px] tracking-[0.15em] uppercase text-primary/70 mt-1 font-medium">
+                  <p className="text-xs tracking-[0.15em] uppercase text-primary/70 mt-1 font-medium">
                     {item.kind}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">

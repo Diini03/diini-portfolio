@@ -1,4 +1,5 @@
-import { Github, Linkedin, Facebook, Twitter, Mail, MapPin, Code } from "lucide-react";
+import { Github, Linkedin, Facebook, Twitter, Mail, MapPin } from "lucide-react";
+import { LogoLockup } from "@/components/LogoMark";
 import { SubstackIcon } from "@/components/SubstackIcon";
 import { SUBSTACK_URL } from "@/lib/links";
 
@@ -7,15 +8,12 @@ export function Footer() {
 
   return (
     <footer className="border-t border-border/50 bg-card/80 backdrop-blur-sm">
-      <div className="max-w-4xl mx-auto px-6 py-6">
+      <div className="max-w-5xl mx-auto px-6 py-8">
         {/* Main Footer Content */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
           {/* Brand & Location */}
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <Code className="w-4 h-4 text-primary" />
-              <span>Diini Kahiye</span>
-            </div>
+            <LogoLockup className="text-base mb-1" markClassName="w-7 h-7" />
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <MapPin className="w-3 h-3" />
               <span>Mogadishu, Somalia</span>
