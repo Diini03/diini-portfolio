@@ -17,6 +17,7 @@ import BlogPost from "@/pages/BlogPost";
 import CV from "@/pages/CV";
 import NotFound from "@/pages/NotFound";
 import { lazy, Suspense } from "react";
+import { ADMIN_PATH } from "@/lib/adminPath";
 
 // The admin panel is only for the site owner; keep it out of the visitor bundle.
 const Admin = lazy(() => import("@/pages/Admin"));
@@ -45,7 +46,7 @@ const App = () => (
             <Route path="/cv" element={<CV />} />
             <Route path="/resume" element={<CV />} />
           </Route>
-          <Route path="/admin" element={<Suspense fallback={null}><Admin /></Suspense>} />
+          <Route path={ADMIN_PATH} element={<Suspense fallback={null}><Admin /></Suspense>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
