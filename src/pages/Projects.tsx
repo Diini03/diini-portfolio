@@ -15,7 +15,7 @@ export default function Projects() {
         description="Selected data projects: Somalia displacement dashboards in Power BI, deep-learning crop disease detection, SQL business analysis and data tools."
         path="/projects"
       />
-      <div className="max-w-5xl mx-auto px-6 py-12">
+      <div className="max-w-4xl mx-auto px-6 py-12">
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8"
@@ -24,7 +24,7 @@ export default function Projects() {
           Back home
         </Link>
 
-        <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3">Projects</h1>
+        <h1 className="text-2xl font-bold text-primary mb-2">Projects</h1>
         <p className="text-muted-foreground text-sm mb-12">
           Selected technical work across machine learning, data analysis, and product engineering.
         </p>
@@ -61,7 +61,7 @@ export default function Projects() {
                             className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                           />
                           {project.live_url && (
-                            <span className="absolute top-2 right-2 px-2 py-0.5 bg-primary text-primary-foreground text-xs font-medium rounded">
+                            <span className="absolute top-2 right-2 px-2 py-0.5 bg-primary text-primary-foreground text-[10px] font-medium rounded">
                               Live
                             </span>
                           )}
@@ -78,7 +78,7 @@ export default function Projects() {
                         <p className="text-xs text-muted-foreground flex-1 line-clamp-3 mb-3">
                           {project.description}
                         </p>
-                        <p className="text-xs tracking-[0.15em] uppercase text-muted-foreground/70 mt-auto">
+                        <p className="text-[10px] tracking-[0.15em] uppercase text-muted-foreground/70 mt-auto">
                           {project.stack.join(" · ")}
                         </p>
                       </div>

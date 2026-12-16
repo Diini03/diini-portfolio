@@ -24,7 +24,7 @@ export function GalleryGrid({ items, onOpen, variant = "work" }: GalleryGridProp
               <span className="terminal-dot terminal-dot-orange" />
               <span className="terminal-dot terminal-dot-blue" />
               <span className="terminal-dot terminal-dot-purple" />
-              <span className="ml-2 truncate font-mono text-xs text-muted-foreground">
+              <span className="ml-2 truncate font-mono text-[10px] text-muted-foreground">
                 {item.id}
               </span>
             </div>

@@ -13,7 +13,7 @@ export default function Dashboards() {
   const activeItems = openSet === "personal" ? photos : dashboards;
 
   return (
-    <div className="max-w-5xl mx-auto px-6 py-12">
+    <div className="max-w-4xl mx-auto px-6 py-12">
       <Seo
         title="Gallery | Diini Kahiye"
         description="A gallery of Power BI dashboards by Diini Kahiye, built with Power Query transformations and DAX measures."
@@ -22,7 +22,7 @@ export default function Dashboards() {
 
       <header className="mb-10">
         <p className="font-mono text-xs text-primary mb-2">~/gallery</p>
-        <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3">Gallery</h1>
+        <h1 className="text-3xl font-bold text-foreground mb-3">Gallery</h1>
         <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
           {gallery.intro}
         </p>

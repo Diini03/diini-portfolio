@@ -61,8 +61,8 @@ export function InteractiveGradient() {
         background: `
           radial-gradient(
             800px circle at ${position.x}% ${position.y}%,
-            hsla(15, 63%, 60%, 0.15) 0%,
-            hsla(15, 63%, 60%, 0.05) 30%,
+            hsla(24, 95%, 53%, 0.15) 0%,
+            hsla(24, 95%, 53%, 0.05) 30%,
             transparent 60%
           ),
           radial-gradient(
@@ -76,8 +76,8 @@ export function InteractiveGradient() {
         background: `
           radial-gradient(
             800px circle at ${position.x}% ${position.y}%,
-            hsla(15, 63%, 60%, 0.1) 0%,
-            hsla(15, 63%, 60%, 0.03) 30%,
+            hsla(24, 95%, 53%, 0.1) 0%,
+            hsla(24, 95%, 53%, 0.03) 30%,
             transparent 60%
           ),
           radial-gradient(

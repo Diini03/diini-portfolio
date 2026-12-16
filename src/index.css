@@ -2,39 +2,40 @@
 @tailwind components;
 @tailwind utilities;
 
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
 
 @layer base {
   :root {
-    /* Catppuccin Frappe background (#303446) with a soft clay accent (#D97757) */
+    /* Catppuccin Frappe — soft dark, modern, easy on the eyes (#303446 base) */
     --background: 229 19% 23%;
     --foreground: 227 68% 88%;
     --card: 230 16% 30%;
     --card-foreground: 227 68% 88%;
     --popover: 231 19% 20%;
     --popover-foreground: 227 68% 88%;
-    --primary: 15 63% 60%;
+    --primary: 24 90% 56%;
     --primary-foreground: 229 19% 12%;
     --secondary: 227 15% 37%;
     --secondary-foreground: 227 68% 88%;
     --muted: 230 16% 30%;
     --muted-foreground: 228 24% 73%;
-    --accent: 15 63% 60%;
+    --accent: 24 90% 56%;
     --accent-foreground: 229 19% 12%;
     --destructive: 359 68% 71%;
     --destructive-foreground: 229 19% 12%;
     --border: 227 15% 37%;
     --input: 227 15% 37%;
-    --ring: 15 63% 60%;
+    --ring: 24 90% 56%;
     --radius: 0.5rem;
 
     --sidebar-background: 231 19% 20%;
     --sidebar-foreground: 227 68% 88%;
-    --sidebar-primary: 15 63% 60%;
+    --sidebar-primary: 24 90% 56%;
     --sidebar-primary-foreground: 229 19% 12%;
     --sidebar-accent: 230 16% 30%;
     --sidebar-accent-foreground: 227 68% 88%;
     --sidebar-border: 227 15% 37%;
-    --sidebar-ring: 15 63% 60%;
+    --sidebar-ring: 24 90% 56%;
 
     /* Terminal card colors */
     --terminal-bg: 230 16% 30%;
@@ -54,12 +55,12 @@
   }
   
   body {
-    @apply bg-background text-foreground antialiased font-sans;
+    @apply bg-background text-foreground antialiased;
+    font-family: 'JetBrains Mono', monospace;
   }
-
-  /* Headings in Space Grotesk; reading text in Inter; code-style details stay mono. */
+  
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display tracking-tight;
+    font-family: 'JetBrains Mono', monospace;
   }
 
   /* Accessible, on-brand focus ring for keyboard users */
@@ -67,19 +68,6 @@
     outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
     border-radius: 4px;
-  }
-}
-
-@layer base {
-  code, pre, kbd, samp,
-  .terminal-header,
-  .uppercase.tracking-wider,
-  .uppercase.tracking-widest {
-    @apply font-mono;
-  }
-  /* Article headings keep the editorial serif. */
-  .font-serif :is(h1, h2, h3), :is(h1, h2, h3).font-serif {
-    font-family: theme("fontFamily.serif");
   }
 }
 
@@ -112,7 +100,7 @@
   }
   
   .terminal-dot-orange {
-    background-color: hsl(var(--primary));
+    background-color: #F97316;
   }
   
   .terminal-dot-blue {

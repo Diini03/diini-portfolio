@@ -26,7 +26,7 @@ export default function About() {
         path="/about"
         jsonLd={personJsonLd}
       />
-      <div className="max-w-5xl mx-auto px-6 py-12">
+      <div className="max-w-4xl mx-auto px-6 py-12">
         {/* Back Link */}
         <Link
           to="/"
@@ -37,7 +37,7 @@ export default function About() {
         </Link>
 
         {/* Title */}
-        <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-8">
+        <h1 className="text-2xl font-bold mb-8">
           About <span className="text-primary">Me</span>
         </h1>
 
@@ -107,7 +107,7 @@ export default function About() {
                 key={ci}
                 className="grid grid-cols-[110px_1fr] gap-4 items-start py-3"
               >
-                <div className="text-xs tracking-[0.2em] uppercase text-muted-foreground/80 pt-1">
+                <div className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground/80 pt-1">
                   {category.name}
                 </div>
                 <div className="flex flex-wrap gap-1.5">

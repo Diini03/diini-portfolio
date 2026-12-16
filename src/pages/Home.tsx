@@ -6,16 +6,15 @@ import { TrajectoryStrip } from "@/components/home/TrajectoryStrip";
 import { WritingCarousel } from "@/components/home/WritingCarousel";
 import { SubscribeForm } from "@/components/SubscribeForm";
 
+import { ParticleBackground } from "@/components/home/ParticleBackground";
 import { InteractiveGradient } from "@/components/home/InteractiveGradient";
-import { useSiteStats } from "@/hooks/useSiteStats";
+import { CompactClickCounter } from "@/components/home/DashboardCard";
 import { Seo, personJsonLd } from "@/components/Seo";
 import { useContent } from "@/content/useContent";
 import { Inline } from "@/content/Inline";
 
 export default function Home() {
   const { home } = useContent().content;
-  // Counts the visit for the admin Overview (no counter is shown on the page).
-  useSiteStats();
   return (
     <div className="animate-fade-in relative">
       <Seo
@@ -25,21 +24,22 @@ export default function Home() {
         jsonLd={personJsonLd}
       />
       <InteractiveGradient />
+      <ParticleBackground />
 
-      <div className="max-w-5xl mx-auto px-6 pt-20 pb-16 relative z-10">
+      <div className="max-w-4xl mx-auto px-6 pt-20 pb-16 relative z-10">
         {/* Hero Section */}
         <section className="mb-20">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">
+          <h1 className="text-3xl md:text-4xl font-bold mb-6">
             Hi, I'm{" "}
             <span
               className="text-primary inline-block hover:text-primary/80 transition-colors duration-300"
-              style={{ textShadow: "0 4px 20px hsl(var(--primary) / 0.25)" }}
+              style={{ textShadow: "0 4px 20px hsl(24 95% 53% / 0.3)" }}
             >
               {home.heroName}
             </span>
           </h1>
 
-          <div className="text-muted-foreground text-base leading-relaxed mb-6 space-y-3 max-w-2xl">
+          <div className="text-muted-foreground text-sm leading-relaxed mb-6 space-y-3">
             {home.heroParagraphs.map((p, i) => (
               <p key={i}>
                 <Inline text={p} />
@@ -68,7 +68,7 @@ export default function Home() {
               <span>LinkedIn</span>
             </a>
             <span className="text-muted-foreground/40">·</span>
-            <Link to="/about" className="flex items-center gap-1.5 text-foreground hover:text-primary hover:underline">
+            <Link to="/about" className="flex items-center gap-1.5 text-green-500 hover:underline">
               <span>More about me</span>
               <ExternalLink className="w-3 h-3" />
             </Link>
@@ -108,8 +108,13 @@ export default function Home() {
         </section>
 
         {/* Quick Stats */}
-        <section>
+        <section className="mb-20">
           <QuickStatsCard />
+        </section>
+
+        {/* Compact Click Counter */}
+        <section>
+          <CompactClickCounter />
         </section>
       </div>
     </div>

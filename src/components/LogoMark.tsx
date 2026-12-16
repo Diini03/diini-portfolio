@@ -1,38 +1,68 @@
 interface LogoMarkProps {
   className?: string;
-  /** Draw the mark on a rounded tile (used for app-icon style placements). */
-  tile?: boolean;
-  title?: string;
+  animated?: boolean;
 }
 
 /**
- * DK signature monogram: the curve of the D doubles as the spine of the K,
- * whose arms are drawn in the accent color. Same geometry as public/favicon.svg.
+ * Hexagon loader mark — an outer hexagon that draws itself while a fainter
+ * inner hexagon counter-rotates, with a "DK" monogram at the center.
  */
-export function LogoMark({ className = "w-8 h-8", tile = false, title = "Diini Kahiye" }: LogoMarkProps) {
-  const sw = tile ? 9 : 10;
+export function LogoMark({ className = "w-16 h-16", animated = false }: LogoMarkProps) {
+  const hex = "50,4 90,27 90,73 50,96 10,73 10,27";
+
   return (
-    <svg viewBox="0 0 100 100" className={className} role="img" aria-label={title}>
-      {tile && <rect width="100" height="100" rx="22" fill="hsl(var(--card))" />}
-      <path
-        d="M26 24V76M26 24H40A26 26 0 0 1 40 76H26"
+    <svg
+      viewBox="0 0 100 100"
+      className={className}
+      role="img"
+      aria-label="Diini Kahiye logo"
+    >
+      {/* Static base ring */}
+      <polygon
+        points={hex}
         fill="none"
-        stroke="hsl(var(--foreground))"
-        strokeWidth={sw}
-        strokeLinecap="round"
+        stroke="hsl(var(--primary) / 0.15)"
+        strokeWidth="2.5"
         strokeLinejoin="round"
       />
-      <path d="M66 50L80 24M66 50L80 76" fill="none" stroke="hsl(var(--primary))" strokeWidth={sw} strokeLinecap="round" />
-    </svg>
-  );
-}
 
-/** Logo + name, for the navigation bar and footer. */
-export function LogoLockup({ className = "", markClassName = "w-6 h-6" }: { className?: string; markClassName?: string }) {
-  return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
-      <LogoMark className={markClassName} title="" />
-      <span className="font-display font-semibold tracking-tight text-foreground">Diini Kahiye</span>
-    </span>
+      {/* Drawing arc — acts as the loading indicator */}
+      <polygon
+        points={hex}
+        fill="none"
+        stroke="hsl(var(--primary))"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={animated ? "animate-hex-draw" : undefined}
+      />
+
+      {/* Inner counter-rotating hexagon */}
+      <polygon
+        points={hex}
+        fill="none"
+        stroke="hsl(var(--primary) / 0.28)"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+        transform="scale(0.66) translate(25.5, 25.5)"
+        className={animated ? "animate-hex-spin" : undefined}
+        style={{ transformOrigin: "50px 50px" }}
+      />
+
+      <text
+        x="50"
+        y="52"
+        textAnchor="middle"
+        dominantBaseline="middle"
+        fontFamily="'Space Grotesk', 'JetBrains Mono', monospace"
+        fontWeight="700"
+        fontSize="26"
+        letterSpacing="2"
+        fill="hsl(var(--foreground))"
+        className={animated ? "animate-mono-in" : undefined}
+      >
+        DK
+      </text>
+    </svg>
   );
 }
