@@ -16,10 +16,12 @@ export type Database = {
     Tables: {
       blog_posts: {
         Row: {
+          blocks: NonNullable<Json>
           body: string
           category: string
           cover_url: string | null
           created_at: string
+          details: NonNullable<Json>
           excerpt: string
           featured: boolean
           id: string
@@ -34,10 +36,12 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          blocks?: NonNullable<Json>
           body?: string
           category?: string
           cover_url?: string | null
           created_at?: string
+          details?: NonNullable<Json>
           excerpt?: string
           featured?: boolean
           id?: string
@@ -51,10 +55,12 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          blocks?: NonNullable<Json>
           body?: string
           category?: string
           cover_url?: string | null
           created_at?: string
+          details?: NonNullable<Json>
           excerpt?: string
           featured?: boolean
           id?: string
@@ -76,6 +82,7 @@ export type Database = {
           cover_url: string | null
           created_at: string
           description: string
+          details: NonNullable<Json>
           featured: boolean
           github_url: string | null
           id: string
@@ -94,6 +101,7 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           description?: string
+          details?: NonNullable<Json>
           featured?: boolean
           github_url?: string | null
           id?: string
@@ -111,6 +119,7 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           description?: string
+          details?: NonNullable<Json>
           featured?: boolean
           github_url?: string | null
           id?: string
@@ -120,6 +129,25 @@ export type Database = {
           sort_order?: number
           stack?: string[]
           title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      site_content: {
+        Row: {
+          data: NonNullable<Json>
+          key: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          data?: NonNullable<Json>
+          key: string
+          updated_at?: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          key?: string
           updated_at?: string
         }
         Relationships: []
