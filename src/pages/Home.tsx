@@ -10,8 +10,11 @@ import { ParticleBackground } from "@/components/home/ParticleBackground";
 import { InteractiveGradient } from "@/components/home/InteractiveGradient";
 import { CompactClickCounter } from "@/components/home/DashboardCard";
 import { Seo, personJsonLd } from "@/components/Seo";
+import { useContent } from "@/content/useContent";
+import { Inline } from "@/content/Inline";
 
 export default function Home() {
+  const { home } = useContent().content;
   return (
     <div className="animate-fade-in relative">
       <Seo
@@ -32,25 +35,21 @@ export default function Home() {
               className="text-primary inline-block hover:text-primary/80 transition-colors duration-300"
               style={{ textShadow: "0 4px 20px hsl(24 95% 53% / 0.3)" }}
             >
-              Diini Kahiye
+              {home.heroName}
             </span>
           </h1>
 
           <div className="text-muted-foreground text-sm leading-relaxed mb-6 space-y-3">
-            <p>
-              I work at the intersection of{" "}
-              <span className="text-foreground font-medium">Data Science</span>,{" "}
-              <span className="text-foreground font-medium">Machine Learning</span>, and{" "}
-              <span className="text-foreground font-medium">AI</span>.
-            </p>
-            <p>
-              Using Python, SQL, and modern analytics tools like <span className="text-foreground font-medium">Power BI</span>, <span className="text-foreground font-medium">Tableau</span>, and <span className="text-foreground font-medium">Excel</span>, I build projects that turn complex data into practical solutions.
-            </p>
+            {home.heroParagraphs.map((p, i) => (
+              <p key={i}>
+                <Inline text={p} />
+              </p>
+            ))}
           </div>
 
           <div className="flex items-center gap-3 mb-8 text-sm">
             <a
-              href="https://github.com/Diini03"
+              href={home.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 text-primary hover:underline transition-colors"
@@ -60,7 +59,7 @@ export default function Home() {
             </a>
             <span className="text-muted-foreground/40">·</span>
             <a
-              href="https://www.linkedin.com/in/dinikahie/"
+              href={home.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 text-primary hover:underline transition-colors"

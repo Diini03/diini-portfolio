@@ -6,10 +6,13 @@ import { SplashScreen } from "./SplashScreen";
 import ScrollToTop from "./ScrollToTop";
 import { Footer } from "./Footer";
 import { SocialRail } from "./SocialRail";
+import { useContentReady } from "@/content/useContent";
 
 export default function Layout() {
   const location = useLocation();
   const [showSplash, setShowSplash] = useState(true);
+  // Wait (briefly) for the database content so visitors never see outdated items flash.
+  const contentReady = useContentReady();
 
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
@@ -33,9 +36,13 @@ export default function Layout() {
       <Navigation onLogoClick={triggerSplash} />
       <SocialRail />
       <main id="main-content" className="pt-14 flex-1">
-        <PageTransition key={location.pathname}>
-          <Outlet />
-        </PageTransition>
+        {contentReady ? (
+          <PageTransition key={location.pathname}>
+            <Outlet />
+          </PageTransition>
+        ) : (
+          <div className="min-h-[60vh]" aria-busy="true" />
+        )}
       </main>
       <Footer />
     </div>

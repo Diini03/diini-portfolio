@@ -15,10 +15,11 @@ import {
   Languages as LangIcon,
   Users,
 } from "lucide-react";
-import { cv } from "@/data/cv";
-import { RESUME_URL } from "@/lib/resume";
+import { useContent, useResumeUrl } from "@/content/useContent";
 
 export default function CV() {
+  const { cv } = useContent().content;
+  const RESUME_URL = useResumeUrl();
   const handlePrint = () => window.print();
 
   return (
@@ -100,9 +101,9 @@ export default function CV() {
                 >
                   <Phone className="w-3.5 h-3.5" /> {cv.phone}
                 </a>
-                {cv.links.map((l) => (
+                {cv.links.map((l, li) => (
                   <a
-                    key={l.label}
+                    key={li}
                     href={l.href}
                     target="_blank"
                     rel="noopener noreferrer"

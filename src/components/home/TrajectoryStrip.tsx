@@ -1,38 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Briefcase, GraduationCap, BookOpen, Brain } from "lucide-react";
 
-type Item = {
-  kind: "experience" | "education" | "learning";
-  role: string;
-  org: string;
-  date: string;
-  note: string;
-};
-
-const items: Item[] = [
-  {
-    kind: "learning",
-    role: "Data Science & Machine Learning",
-    org: "Goobo Labs · self-directed bootcamps",
-    date: "Jun 2026 — Present",
-    note: "Building ML models — CNNs, classification and applied deep learning projects.",
-  },
-  {
-    kind: "learning",
-    role: "Data Analytics",
-    org: "Analyst Builder",
-    date: "Oct 2024 — Present",
-    note: "Python, SQL, Power BI and statistics, learned through hands-on projects.",
-  },
-  {
-    kind: "education",
-    role: "BSc Computer Science",
-    org: "Somali National University",
-    date: "2021 — 2026",
-    note: "Focus on Data Science, Machine Learning and AI.",
-  },
-];
-
+import { useContent } from "@/content/useContent";
+import type { TrajectoryItem as Item } from "@/content/types";
 
 const iconFor = (kind: Item["kind"]) => {
   if (kind === "education") return GraduationCap;
@@ -41,6 +11,7 @@ const iconFor = (kind: Item["kind"]) => {
 };
 
 export function TrajectoryStrip() {
+  const items = useContent().content.home.trajectory;
   const sectionRef = useRef<HTMLElement>(null);
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
   const [progress, setProgress] = useState(0);
@@ -84,7 +55,9 @@ export function TrajectoryStrip() {
       window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [items.length]);
+
+  if (!items.length) return null;
 
   return (
     <section ref={sectionRef} className="mb-20">
@@ -107,7 +80,7 @@ export function TrajectoryStrip() {
             const reached = reachedSet.has(i);
             return (
               <li
-                key={item.role + item.org}
+                key={i}
                 ref={(el) => (itemRefs.current[i] = el)}
                 className="relative pl-12"
               >

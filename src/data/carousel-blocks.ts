@@ -1,12 +1,12 @@
 import type { EditorialBlock } from "@/components/blog/EditorialArticle";
 
-import imgAiVsMl from "@/assets/blog/ai-vs-ml.webp";
-import imgDataCareer from "@/assets/blog/data-career-tips.webp";
-import imgMlLearn from "@/assets/blog/ml-learn-from-mistakes.webp";
-import imgMlPredict from "@/assets/blog/ml-make-predictions.webp";
-import imgSqlJoins from "@/assets/blog/sql-joins.webp";
-import imgTechTrends from "@/assets/blog/tech-trends-2025.webp";
-import imgDataset from "@/assets/blog/what-makes-dataset-useful.webp";
+const imgAiVsMl = "/images/blog/ai-vs-ml.webp";
+const imgDataCareer = "/images/blog/data-career-tips.webp";
+const imgMlLearn = "/images/blog/ml-learn-from-mistakes.webp";
+const imgMlPredict = "/images/blog/ml-make-predictions.webp";
+const imgSqlJoins = "/images/blog/sql-joins.webp";
+const imgTechTrends = "/images/blog/tech-trends-2025.webp";
+const imgDataset = "/images/blog/what-makes-dataset-useful.webp";
 
 /**
  * Per-post editorial layouts for LinkedIn carousel articles.

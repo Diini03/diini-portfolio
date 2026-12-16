@@ -3,24 +3,30 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { SubstackIcon } from "@/components/SubstackIcon";
 import { SUBSTACK_URL } from "@/lib/links";
-import { blogPosts } from "@/pages/Blog";
-import { useDbPosts, dbPostToBlogPost } from "@/lib/content";
+import { useContent } from "@/content/useContent";
+import { postExternal, postReadTime, sortPosts } from "@/content/helpers";
 
 const displayTitle = (t: string) => {
   const cut = t.split("—")[0].trim();
   return cut.replace(/[?:,-]+$/, "").trim();
 };
 
-const staticFeatured = blogPosts
-  .filter((p) => p.featuredOnHome)
-  .sort((a, b) => (a.date < b.date ? 1 : -1))
-  .slice(0, 5);
-
 export function WritingCarousel() {
-  const { data: dbPosts = [] } = useDbPosts();
-  const featured = [...dbPosts.filter((p) => p.featured).map(dbPostToBlogPost), ...staticFeatured]
-    .sort((a, b) => (a.date < b.date ? 1 : -1))
-    .slice(0, 5);
+  const { content } = useContent();
+  const featured = sortPosts(content.posts.filter((p) => p.featured))
+    .slice(0, 5)
+    .map((p) => {
+      const ext = postExternal(p);
+      return {
+        slug: p.slug,
+        title: p.title,
+        excerpt: p.excerpt,
+        date: p.published_at,
+        readTime: postReadTime(p),
+        platformLabel: ext?.platform ?? "",
+        platformUrl: ext?.url ?? "",
+      };
+    });
   const [activeSlug, setActiveSlug] = useState(featured[0]?.slug ?? "");
   const active = featured.find((p) => p.slug === activeSlug) ?? featured[0];
 
@@ -32,8 +38,7 @@ export function WritingCarousel() {
     year: "numeric",
   });
 
-  const platformLabel = active.source === "medium" ? "Medium" : "LinkedIn";
-  const platformUrl = active.source === "medium" ? active.externalUrl ?? active.linkedinUrl : active.linkedinUrl;
+  const { platformLabel, platformUrl } = active;
 
   return (
     <section className="mb-20">
@@ -118,6 +123,7 @@ export function WritingCarousel() {
               Read the post
             </Link>
             <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" />
+            {platformUrl && (
             <a
               href={platformUrl}
               target="_blank"
@@ -127,6 +133,7 @@ export function WritingCarousel() {
               {platformLabel}
               <ExternalLink className="w-3 h-3" />
             </a>
+            )}
             <span className="text-muted-foreground/40">·</span>
             <a
               href={SUBSTACK_URL}

@@ -1,10 +1,10 @@
-import somaliaForecast from "@/assets/dashboards/somalia-displacement-forecast.webp";
-import somaliaIdps from "@/assets/dashboards/somalia-idps-movement.webp";
-import primeVideo from "@/assets/dashboards/prime-video.webp";
-import portraitSuit from "@/assets/gallery/portrait-suit.webp";
-import graduation from "@/assets/gallery/graduation.webp";
+const somaliaForecast = "/images/dashboards/somalia-displacement-forecast.webp";
+const somaliaIdps = "/images/dashboards/somalia-idps-movement.webp";
+const primeVideo = "/images/dashboards/prime-video.webp";
+const portraitSuit = "/images/gallery/portrait-suit.webp";
+const graduation = "/images/gallery/graduation.webp";
 
-import ceilingSelfie from "@/assets/gallery/ceiling-selfie.webp";
+const ceilingSelfie = "/images/gallery/ceiling-selfie.webp";
 
 export interface DashboardItem {
   id: string;

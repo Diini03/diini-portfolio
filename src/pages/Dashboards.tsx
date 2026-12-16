@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Seo } from "@/components/Seo";
-import { dashboards, photos } from "@/data/dashboards";
+import { useContent } from "@/content/useContent";
 import { DashboardViewer } from "@/components/dashboards/DashboardViewer";
 import { GalleryGrid } from "@/components/dashboards/GalleryGrid";
 
-const tools = ["Power BI", "Power Query", "DAX"];
-
 export default function Dashboards() {
+  const { gallery } = useContent().content;
+  const { dashboards, photos, tools } = gallery;
   const [openSet, setOpenSet] = useState<"work" | "personal" | null>(null);
   const [openIndex, setOpenIndex] = useState(0);
 
@@ -24,8 +24,7 @@ export default function Dashboards() {
         <p className="font-mono text-xs text-primary mb-2">~/gallery</p>
         <h1 className="text-3xl font-bold text-foreground mb-3">Gallery</h1>
         <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
-          Every dashboard here is built in Power BI, with the data shaped and cleaned in
-          Power Query before modelling. Click any tile to view it larger.
+          {gallery.intro}
         </p>
         <div className="flex flex-wrap items-center gap-2 mt-4">
           {tools.map((t) => (
@@ -53,10 +52,8 @@ export default function Dashboards() {
       {/* Personal photos */}
       <div className="mt-12 border-t border-border/40 pt-8">
         <p className="font-mono text-xs text-primary mb-1">~/gallery/me</p>
-        <h2 className="text-xl font-bold text-foreground mb-1">Besides the work</h2>
-        <p className="text-sm text-muted-foreground mb-6">
-          Besides my work, here are a few pictures of me.
-        </p>
+        <h2 className="text-xl font-bold text-foreground mb-1">{gallery.photosTitle}</h2>
+        <p className="text-sm text-muted-foreground mb-6">{gallery.photosIntro}</p>
         <GalleryGrid
           items={photos}
           variant="personal"

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, ArrowRight, FileText } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
-import { RESUME_URL } from "@/lib/resume";
+import { useResumeUrl } from "@/content/useContent";
 
 const navItems = [
   { label: "About", path: "/about" },
@@ -19,6 +19,7 @@ interface NavigationProps {
 export function Navigation({ onLogoClick }: NavigationProps) {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
+  const RESUME_URL = useResumeUrl();
 
   useEffect(() => {
     setIsOpen(false);

@@ -8,56 +8,16 @@ import {
   Lock,
   Link2,
 } from "lucide-react";
-import { RESUME_URL } from "@/lib/resume";
-import diiniPhoto from "@/assets/gallery/about-coffee.webp";
-const DIINI_PHOTO_URL = diiniPhoto;
-
-const LINKTREE_URL = "https://linktr.ee/diinicade";
-
-// Certification logos
-import freecodecampLogo from "@/assets/certifications/freecodecamp.png";
-import analystBuilderLogo from "@/assets/certifications/analyst-builder.png";
-import courseraLogo from "@/assets/certifications/coursera.png";
 import { Seo, personJsonLd } from "@/components/Seo";
 import { AgeCounter } from "@/components/about/AgeCounter";
-
-const skillCategories = [
-  {
-    name: "Languages",
-    skills: ["Python", "SQL", "JavaScript", "TypeScript", "DAX"],
-  },
-  { name: "Data", skills: ["pandas", "matplotlib", "Power BI", "Excel"] },
-  { name: "Databases", skills: ["MySQL", "SQLite", "Power Query"] },
-  { name: "Web", skills: ["React", "HTML/CSS", "Node.js", "Tailwind CSS"] },
-  { name: "AI Tools", skills: ["Cursor", "Lovable", "Warp"] },
-  { name: "Tools", skills: ["Git", "Jupyter", "Streamlit", "WSL/Linux"] },
-];
-
-const certifications = [
-  {
-    name: "Data Analysis with Python",
-    provider: "freeCodeCamp",
-    year: "2024",
-    logo: freecodecampLogo,
-    url: "https://drive.google.com/file/d/1J2J4wXIgyM1MRpKoDnVCFdY38aanN41s/view?usp=drive_link",
-  },
-  {
-    name: "Data Analyst Bootcamp",
-    provider: "Analyst Builder — Alex The Analyst",
-    year: "2025",
-    logo: analystBuilderLogo,
-    url: "https://drive.google.com/file/d/1b-eNmSMsAanGKf1zRhw8bc3mr8gg8B5Z/view",
-  },
-  {
-    name: "Google UX Design Certificate",
-    provider: "Coursera",
-    year: "2024",
-    logo: courseraLogo,
-    url: null,
-  },
-];
+import { useContent, useResumeUrl } from "@/content/useContent";
+import { Inline } from "@/content/Inline";
 
 export default function About() {
+  const { about } = useContent().content;
+  const RESUME_URL = useResumeUrl();
+  const skillCategories = about.skills;
+  const certifications = about.certifications;
   return (
     <div className="min-h-screen">
       <Seo
@@ -84,39 +44,11 @@ export default function About() {
         {/* Bio + Portrait */}
         <div className="grid md:grid-cols-[1fr_240px] gap-8 mb-10 items-start">
           <div className="space-y-4 text-muted-foreground text-sm leading-relaxed order-2 md:order-1">
-            <p>
-              I'm <span className="text-primary">Diini M. Kahiye</span> — I work
-              at the intersection of Data Science, Machine Learning, and AI.
-            </p>
-            <p>
-              Using Python, SQL, and modern analytics tools like{" "}
-              <span className="text-foreground">Power BI</span>,{" "}
-              <span className="text-foreground">Tableau</span>, and{" "}
-              <span className="text-foreground">Excel</span>, I build projects
-              that turn complex data into practical solutions.
-            </p>
-            <p>
-              I'm a certified Data Visualization developer at freeCodeCamp, with
-              real projects to back it up.{" "}
-              <Link
-                to="/projects"
-                className="text-primary underline-offset-4 hover:underline"
-              >
-                View Projects →
-              </Link>
-            </p>
-            <p>
-              On the machine learning side, I've built a Fall Armyworm crop
-              disease classifier, a Bitcoin analysis project, and I'm actively
-              deepening my skills in statistics, supervised learning, and model
-              building. The tools I work with include Python, Scikit-learn,
-              Pandas, Matplotlib, Seaborn, SQL, and Power BI.
-            </p>
-            <p>
-              Computer Science graduate from Somali National University,
-              Mogadishu — continuously building, learning, and working on
-              problems that matter.
-            </p>
+            {about.bio.map((p, i) => (
+              <p key={i}>
+                <Inline text={p} />
+              </p>
+            ))}
           </div>
 
           <div className="order-1 md:order-2">
@@ -125,7 +57,7 @@ export default function About() {
               <div className="relative overflow-hidden rounded-2xl border border-border bg-card aspect-[4/5]">
                 <img
                           decoding="async"
-                  src={DIINI_PHOTO_URL}
+                  src={about.photo}
                   alt="Diini Kahiye"
                   className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
                   loading="eager"
@@ -149,7 +81,7 @@ export default function About() {
           </a>
 
           <a
-            href={LINKTREE_URL}
+            href={about.linktreeUrl}
             target="_blank"
             rel="noopener noreferrer"
             title="Warning: contains every link I've ever made 👀"
@@ -170,9 +102,9 @@ export default function About() {
           </h2>
 
           <div className="divide-y divide-border/50">
-            {skillCategories.map((category) => (
+            {skillCategories.map((category, ci) => (
               <div
-                key={category.name}
+                key={ci}
                 className="grid grid-cols-[110px_1fr] gap-4 items-start py-3"
               >
                 <div className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground/80 pt-1">
@@ -223,7 +155,7 @@ export default function About() {
                   }`}
                 >
                   {/* Large logo */}
-                  <div className="w-20 h-20 rounded-xl overflow-hidden border border-border/60 bg-background shrink-0 mb-6 group-hover:scale-[1.03] transition-transform">
+                  {cert.logo && <div className="w-20 h-20 rounded-xl overflow-hidden border border-border/60 bg-background shrink-0 mb-6 group-hover:scale-[1.03] transition-transform">
                     <img
                       loading="lazy"
                       decoding="async"
@@ -231,7 +163,7 @@ export default function About() {
                       alt={cert.provider}
                       className="w-full h-full object-cover"
                     />
-                  </div>
+                  </div>}
 
                   <h3 className="text-lg font-semibold text-foreground leading-snug">
                     {cert.name}

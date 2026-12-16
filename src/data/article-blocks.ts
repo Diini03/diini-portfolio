@@ -1,15 +1,15 @@
 import type { EditorialBlock } from "@/components/blog/EditorialArticle";
 
-import imgSomArchive from "@/assets/blog/articles/som-archive.webp";
-import imgSomLoop from "@/assets/blog/articles/som-loop.webp";
-import imgSomQuote from "@/assets/blog/articles/som-quote.webp";
-import imgCcSun from "@/assets/blog/articles/cc-sun.webp";
-import imgCcGrowth from "@/assets/blog/articles/cc-growth.webp";
-import imgCcFramework from "@/assets/blog/articles/cc-framework.webp";
-import imgModelQuestion from "@/assets/blog/articles/model-question.webp";
-import imgModelCutoff from "@/assets/blog/articles/model-cutoff.webp";
-import imgModelTable from "@/assets/blog/articles/model-table.webp";
-import imgModelPoem from "@/assets/blog/articles/model-poem.webp";
+const imgSomArchive = "/images/blog/articles/som-archive.webp";
+const imgSomLoop = "/images/blog/articles/som-loop.webp";
+const imgSomQuote = "/images/blog/articles/som-quote.webp";
+const imgCcSun = "/images/blog/articles/cc-sun.webp";
+const imgCcGrowth = "/images/blog/articles/cc-growth.webp";
+const imgCcFramework = "/images/blog/articles/cc-framework.webp";
+const imgModelQuestion = "/images/blog/articles/model-question.webp";
+const imgModelCutoff = "/images/blog/articles/model-cutoff.webp";
+const imgModelTable = "/images/blog/articles/model-table.webp";
+const imgModelPoem = "/images/blog/articles/model-poem.webp";
 
 /**
  * Full long-form articles (originally published on Medium), laid out with the

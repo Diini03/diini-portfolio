@@ -1,41 +1,62 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { useQueryClient } from "@tanstack/react-query";
+import { ExternalLink, Loader2, Lock, LogOut, Menu, X } from "lucide-react";
 import { adminClient as supabase } from "@/lib/adminClient";
-import { ProjectsManager, PostsManager } from "@/components/admin/AdminContent";
-import { LogOut, Lock, Download } from "lucide-react";
+import { ADMIN_QUERY_KEY, useAdminData } from "@/components/admin/api";
+import { NAV, type AdminView } from "@/components/admin/nav";
+import { confirmLeave } from "@/components/admin/draft";
+import { Overview } from "@/components/admin/Overview";
+import { PostsAdmin, ProjectsAdmin } from "@/components/admin/ContentAdmin";
+import { AboutAdmin, CategoriesAdmin, CvAdmin, GalleryAdmin, HomeAdmin } from "@/components/admin/SectionsAdmin";
+import { Subscribers } from "@/components/admin/Subscribers";
 
-type Sub = { id: string; email: string; source: string | null; subscribed: boolean; created_at: string };
+const IDLE_MS = 15 * 60 * 1000;
 
 export default function Admin() {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
+  const qc = useQueryClient();
 
   useEffect(() => {
     const meta = document.createElement("meta");
     meta.name = "robots";
     meta.content = "noindex, nofollow";
     document.head.appendChild(meta);
-    document.title = "root";
+    const prevTitle = document.title;
+    document.title = "Admin · Diini Kahiye";
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setReady(true);
+    });
+    // Sign out after 15 minutes without activity.
     let t: ReturnType<typeof setTimeout>;
-    const reset = () => { clearTimeout(t); t = setTimeout(() => supabase.auth.signOut(), 15 * 60 * 1000); };
-    const evs = ["mousemove", "keydown", "click", "scroll"];
-    evs.forEach((e) => window.addEventListener(e, reset));
+    const reset = () => {
+      clearTimeout(t);
+      t = setTimeout(() => supabase.auth.signOut(), IDLE_MS);
+    };
+    const evs = ["mousemove", "keydown", "click", "scroll", "touchstart"];
+    evs.forEach((e) => window.addEventListener(e, reset, { passive: true }));
     reset();
     return () => {
-      data.subscription.unsubscribe(); meta.remove(); clearTimeout(t);
+      data.subscription.unsubscribe();
+      meta.remove();
+      document.title = prevTitle;
+      clearTimeout(t);
       evs.forEach((e) => window.removeEventListener(e, reset));
       supabase.auth.signOut();
+      qc.removeQueries({ queryKey: ADMIN_QUERY_KEY });
     };
-  }, []);
+  }, [qc]);
+
+  // Never show one account's data to the next person who signs in.
+  useEffect(() => {
+    if (!session) qc.removeQueries({ queryKey: ADMIN_QUERY_KEY });
+  }, [session, qc]);
 
   if (!ready) return null;
-  return (
-    <div className="min-h-screen bg-background text-foreground font-mono">
-      {session ? <Dashboard /> : <Login />}
-    </div>
-  );
+  return <div className="min-h-screen bg-background text-foreground">{session ? <AdminGate session={session} /> : <Login />}</div>;
 }
 
 function Login() {
@@ -46,175 +67,193 @@ function Login() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setBusy(true); setErr("");
+    setBusy(true);
+    setErr("");
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    if (error) setErr("access denied");
+    if (error) setErr("Wrong email or password");
     setBusy(false);
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-6">
-      <form onSubmit={submit} className="terminal-card w-full max-w-sm">
-        <div className="terminal-header">
-          <div className="flex items-center gap-1.5">
-            <div className="terminal-dot terminal-dot-orange" />
-            <div className="terminal-dot terminal-dot-blue" />
-            <div className="terminal-dot terminal-dot-purple" />
+    <div className="min-h-screen flex items-center justify-center px-6 bg-grid">
+      <form onSubmit={submit} className="w-full max-w-sm rounded-2xl border border-border/70 bg-card/80 backdrop-blur shadow-xl p-7 space-y-5">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+            <Lock className="w-5 h-5" />
           </div>
-          <span className="text-xs text-muted-foreground ml-2">sudo / login</span>
+          <div>
+            <h1 className="text-lg font-semibold">Admin sign in</h1>
+            <p className="text-xs text-muted-foreground font-mono">root@diinikahiye</p>
+          </div>
         </div>
-        <div className="p-6 space-y-4">
-          <div className="flex items-center gap-2 text-primary text-sm"><Lock className="w-4 h-4" /> root access</div>
-          <input type="email" required placeholder="email" value={email} onChange={(e) => setEmail(e.target.value)}
-            className="w-full bg-muted/40 border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-primary" />
-          <input type="password" required placeholder="password" value={password} onChange={(e) => setPassword(e.target.value)}
-            className="w-full bg-muted/40 border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-primary" />
-          {err && <p className="text-xs text-destructive">✗ {err}</p>}
-          <button disabled={busy} className="w-full rounded-md border border-primary/50 text-primary py-2 text-sm hover:bg-primary/10 transition-colors disabled:opacity-50">
-            {busy ? "authenticating…" : "$ login"}
-          </button>
-        </div>
+        <label className="block">
+          <span className="block text-xs font-medium text-foreground/80 mb-1.5">Email</span>
+          <input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-lg border border-border bg-background/70 px-3 py-2.5 text-base sm:text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </label>
+        <label className="block">
+          <span className="block text-xs font-medium text-foreground/80 mb-1.5">Password</span>
+          <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full rounded-lg border border-border bg-background/70 px-3 py-2.5 text-base sm:text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </label>
+        {err && <p className="text-sm text-destructive">{err}</p>}
+        <button disabled={busy} className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground py-2.5 text-sm font-medium hover:bg-primary/90 disabled:opacity-60">
+          {busy && <Loader2 className="w-4 h-4 animate-spin" />} Sign in
+        </button>
+        <p className="text-[11px] text-muted-foreground text-center">You are signed out when you leave this page or after 15 idle minutes.</p>
       </form>
     </div>
   );
 }
 
-function Dashboard() {
-  const [tab, setTab] = useState<"report" | "projects" | "blog">("report");
-  return (
-    <div className="max-w-4xl mx-auto px-6 pt-10">
-      <div className="flex items-center justify-between">
-        <nav className="flex gap-1.5">
-          {(["report", "projects", "blog"] as const).map((t) => (
-            <button key={t} onClick={() => setTab(t)}
-              className={`text-xs rounded-full border px-3 py-1 ${tab === t ? "border-primary/60 text-primary bg-primary/10" : "border-border text-muted-foreground"}`}>./{t}</button>
-          ))}
-        </nav>
-        <button onClick={() => supabase.auth.signOut()} className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
-          <LogOut className="w-3.5 h-3.5" /> logout
-        </button>
+/** Only accounts with the admin role get the panel; the database enforces the same rule. */
+function AdminGate({ session }: { session: Session }) {
+  const [state, setState] = useState<"checking" | "ok" | "denied">("checking");
+  useEffect(() => {
+    let live = true;
+    supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", session.user.id)
+      .eq("role", "admin")
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (live) setState(!error && data ? "ok" : "denied");
+      });
+    return () => {
+      live = false;
+    };
+  }, [session.user.id]);
+
+  if (state === "checking") return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>;
+  if (state === "denied")
+    return (
+      <div className="min-h-screen flex items-center justify-center px-6 text-center">
+        <div className="space-y-4">
+          <h1 className="text-lg font-semibold">This account is not an admin</h1>
+          <button onClick={() => supabase.auth.signOut()} className="text-sm text-primary hover:underline">Sign out</button>
+        </div>
       </div>
-      {tab === "report" ? <Report /> : <div className="py-8">{tab === "projects" ? <ProjectsManager /> : <PostsManager />}</div>}
-    </div>
-  );
+    );
+  return <Shell email={session.user.email ?? ""} />;
 }
 
-function Report() {
-  const [subs, setSubs] = useState<Sub[]>([]);
-  const [stats, setStats] = useState<{ total_views: number; total_clicks: number } | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [q, setQ] = useState("");
+function Shell({ email }: { email: string }) {
+  const [view, setView] = useState<AdminView>("overview");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { data } = useAdminData();
 
-  useEffect(() => {
-    (async () => {
-      const [s, st] = await Promise.all([
-        supabase.from("subscribers").select("id,email,source,subscribed,created_at").order("created_at", { ascending: false }),
-        supabase.from("site_stats").select("total_views,total_clicks").eq("id", 1).maybeSingle(),
-      ]);
-      setSubs((s.data as Sub[]) ?? []);
-      setStats(st.data ?? null);
-      setLoading(false);
-    })();
-  }, []);
-
-  const r = useMemo(() => {
-    const active = subs.filter((s) => s.subscribed).length;
-    const week = Date.now() - 7 * 864e5;
-    const thisWeek = subs.filter((s) => new Date(s.created_at).getTime() > week).length;
-    const sources: Record<string, number> = {};
-    subs.forEach((s) => { const k = s.source || "unknown"; sources[k] = (sources[k] || 0) + 1; });
-    const days = Array.from({ length: 14 }, (_, i) => {
-      const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (13 - i));
-      const n = subs.filter((s) => new Date(s.created_at).toDateString() === d.toDateString()).length;
-      return { d, n };
-    });
-    return { active, unsub: subs.length - active, thisWeek, sources, days, max: Math.max(1, ...days.map((x) => x.n)) };
-  }, [subs]);
-
-  const filtered = subs.filter((s) => s.email.includes(q.toLowerCase()));
-
-  const exportCsv = () => {
-    const rows = [["email", "source", "status", "subscribed_at"], ...subs.map((s) => [s.email, s.source ?? "", s.subscribed ? "active" : "unsubscribed", s.created_at])];
-    const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "subscribers.csv"; a.click();
+  const go = (v: AdminView) => {
+    if (v === view) return setMenuOpen(false);
+    if (!confirmLeave()) return;
+    setView(v);
+    setMenuOpen(false);
+    window.scrollTo({ top: 0 });
   };
 
-  const Stat = ({ label, value }: { label: string; value: string | number }) => (
-    <div className="terminal-card p-4">
-      <div className="text-[10px] uppercase tracking-widest text-muted-foreground">{label}</div>
-      <div className="text-2xl text-foreground mt-1">{value}</div>
+  const nav = (
+    <nav className="flex flex-col gap-5">
+      {NAV.map((g) => (
+        <div key={g.group || "main"}>
+          {g.group && <div className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-muted-foreground/70">{g.group}</div>}
+          <ul className="space-y-0.5">
+            {g.items.map((it) => {
+              const active = it.id === view;
+              return (
+                <li key={it.id}>
+                  <button
+                    type="button"
+                    onClick={() => go(it.id)}
+                    className={`w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${active ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"}`}
+                  >
+                    <it.icon className="w-4 h-4" />
+                    {it.label}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+
+  const footer = (
+    <div className="space-y-1 border-t border-border/60 pt-4">
+      <a href="/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/60">
+        <ExternalLink className="w-4 h-4" /> View site
+      </a>
+      <button type="button" onClick={() => confirmLeave() && supabase.auth.signOut()} className="w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-destructive hover:bg-destructive/10">
+        <LogOut className="w-4 h-4" /> Sign out
+      </button>
+      <div className="px-3 pt-1 text-[11px] text-muted-foreground/70 truncate" title={email}>{email}</div>
     </div>
   );
 
+  const brand = (
+    <div className="flex items-center gap-2.5 px-3">
+      <div className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">D</div>
+      <div className="leading-tight">
+        <div className="text-sm font-semibold">Portfolio admin</div>
+        <div className="text-[10px] font-mono text-muted-foreground">diinikahiye.online</div>
+      </div>
+    </div>
+  );
+
+  const banner =
+    data && view !== "overview" && (data.needsMigration || !data.imported) ? (
+      <button type="button" onClick={() => go("overview")} className="mb-6 w-full text-left rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-sm text-foreground">
+        {data.needsMigration
+          ? "The database needs one update before changes can be saved. Open Overview for the steps →"
+          : "Your built-in projects and posts are not in the database yet. Open Overview to copy them in →"}
+      </button>
+    ) : null;
+
   return (
-    <div className="py-8 space-y-8">
-      <header className="flex items-center justify-between">
-        <div>
-          <div className="text-xs text-muted-foreground">root@diinikahiye:~#</div>
-          <h1 className="text-xl text-primary">./report</h1>
-        </div>
+    <div className="lg:flex">
+      {/* Desktop sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen border-r border-border/70 bg-card/40 p-4 gap-6">
+        {brand}
+        <div className="flex-1 overflow-y-auto">{nav}</div>
+        {footer}
+      </aside>
+
+      {/* Mobile top bar */}
+      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-border/70 bg-background/90 backdrop-blur px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        {brand}
+        <button type="button" aria-label="Open menu" onClick={() => setMenuOpen(true)} className="p-2 rounded-lg hover:bg-muted">
+          <Menu className="w-5 h-5" />
+        </button>
       </header>
 
-      {loading ? <p className="text-sm text-muted-foreground">loading…</p> : (
-        <>
-          <section className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <Stat label="Subscribers" value={r.active} />
-            <Stat label="New · 7 days" value={`+${r.thisWeek}`} />
-            <Stat label="Unsubscribed" value={r.unsub} />
-            <Stat label="Page views" value={stats?.total_views.toLocaleString() ?? "—"} />
-          </section>
-
-          <section className="grid md:grid-cols-3 gap-3">
-            <div className="terminal-card p-4 md:col-span-2">
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-3">Signups · last 14 days</div>
-              <div className="flex items-end gap-1.5 h-24">
-                {r.days.map(({ d, n }) => (
-                  <div key={d.toISOString()} className="flex-1 h-full flex flex-col justify-end" title={`${d.toDateString()}: ${n}`}>
-                    <div className="w-full rounded-sm bg-primary/70" style={{ height: `${(n / r.max) * 100}%`, minHeight: 2 }} />
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="terminal-card p-4">
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-3">Sources</div>
-              <ul className="space-y-1.5 text-sm">
-                {Object.entries(r.sources).sort((a, b) => b[1] - a[1]).map(([k, v]) => (
-                  <li key={k} className="flex justify-between"><span className="text-muted-foreground">{k}</span><span>{v}</span></li>
-                ))}
-                {!subs.length && <li className="text-muted-foreground">—</li>}
-              </ul>
-            </div>
-          </section>
-
-          <section className="terminal-card">
-            <div className="flex items-center justify-between gap-3 p-4 border-b border-border/60">
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="grep email…"
-                className="bg-transparent text-sm outline-none flex-1 min-w-0" />
-              <button onClick={exportCsv} className="inline-flex items-center gap-1.5 text-xs text-primary border border-primary/40 rounded-md px-2.5 py-1 hover:bg-primary/10">
-                <Download className="w-3.5 h-3.5" /> csv
+      {menuOpen && (
+        <div className="lg:hidden fixed inset-0 z-50">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setMenuOpen(false)} />
+          <div className="absolute right-0 top-0 h-full w-[78%] max-w-xs bg-background border-l border-border p-4 flex flex-col gap-6 overflow-y-auto pt-[max(1rem,env(safe-area-inset-top))]">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold px-3">Menu</span>
+              <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="p-2 rounded-lg hover:bg-muted">
+                <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                  <tr><th className="text-left p-3">Email</th><th className="text-left p-3">Source</th><th className="text-left p-3">Status</th><th className="text-right p-3">Date</th></tr>
-                </thead>
-                <tbody>
-                  {filtered.map((s) => (
-                    <tr key={s.id} className="border-t border-border/40">
-                      <td className="p-3 break-all">{s.email}</td>
-                      <td className="p-3 text-muted-foreground">{s.source ?? "—"}</td>
-                      <td className="p-3">{s.subscribed ? <span className="text-primary">● active</span> : <span className="text-muted-foreground">○ left</span>}</td>
-                      <td className="p-3 text-right text-muted-foreground whitespace-nowrap">{new Date(s.created_at).toLocaleDateString()}</td>
-                    </tr>
-                  ))}
-                  {!filtered.length && <tr><td colSpan={4} className="p-6 text-center text-muted-foreground">no results</td></tr>}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </>
+            <div className="flex-1">{nav}</div>
+            {footer}
+          </div>
+        </div>
       )}
+
+      <main className="flex-1 min-w-0">
+        <div className="max-w-5xl mx-auto px-4 sm:px-8 pt-6 sm:pt-10 pb-6">
+          {banner}
+          {view === "overview" && <Overview go={go} />}
+          {view === "projects" && <ProjectsAdmin />}
+          {view === "posts" && <PostsAdmin />}
+          {view === "cv" && <CvAdmin />}
+          {view === "about" && <AboutAdmin />}
+          {view === "home" && <HomeAdmin />}
+          {view === "gallery" && <GalleryAdmin />}
+          {view === "categories" && <CategoriesAdmin />}
+          {view === "subscribers" && <Subscribers />}
+        </div>
+      </main>
     </div>
   );
 }
