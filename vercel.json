@@ -12,6 +12,10 @@
   ],
   "rewrites": [
     {
+      "source": "/:file([^/]+\\.pdf)",
+      "destination": "https://zuhxjffbrtqkkqpzhhpo.supabase.co/storage/v1/object/public/content/cv/:file"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

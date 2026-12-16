@@ -9,17 +9,58 @@ import type { Post, Project, SectionKey, SiteContent } from "@/content/types";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const adminDb = adminClient as any;
 
-const TEN_YEARS = 60 * 60 * 24 * 365 * 10;
+export const STORAGE_PROMPT =
+  "Please run the database migration in supabase/migrations/20261217090000_public_content_bucket.sql exactly as written (it creates a public storage bucket named content that only admins can upload to). Do not change any app code.";
 
-/** Upload a file to the `content` storage folder and return a long-lived link. */
+function storageError(error: { message: string }): Error {
+  if (/bucket not found/i.test(error.message)) {
+    return new Error("File storage isn't set up yet. Ask Lovable to run the storage migration (see the CV page in the admin).");
+  }
+  return new Error(error.message);
+}
+
+/**
+ * True when the `content` bucket is public, i.e. uploaded files open for visitors.
+ * A private or missing bucket answers "Bucket not found" on the public endpoint.
+ */
+export async function isStoragePublic(): Promise<boolean> {
+  const base = import.meta.env.VITE_SUPABASE_URL as string;
+  try {
+    const res = await fetch(`${base}/storage/v1/object/public/content/cv/__check__.pdf`, { method: "GET", cache: "no-store" });
+    const body = await res.text();
+    return !/bucket not found/i.test(body);
+  } catch {
+    return true; // network hiccup: don't block uploads
+  }
+}
+
+/** Upload a file to the public `content` storage bucket and return its permanent link. */
 export async function uploadFile(file: File, folder = "uploads"): Promise<string> {
   const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
   const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const { error } = await adminClient.storage.from("content").upload(path, file, { contentType: file.type, upsert: false });
-  if (error) throw error;
-  const { data, error: e2 } = await adminClient.storage.from("content").createSignedUrl(path, TEN_YEARS);
-  if (e2 || !data) throw e2 ?? new Error("Could not create a link for the upload");
-  return data.signedUrl;
+  if (error) throw storageError(error);
+  return adminClient.storage.from("content").getPublicUrl(path).data.publicUrl;
+}
+
+/** Turn an uploaded file name into a clean link name: "My CV (2026).pdf" → "My-CV-2026.pdf". */
+export function cvFileName(name: string): string {
+  const base = name.replace(/\.pdf$/i, "").normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-");
+  return `${base || "CV"}.pdf`;
+}
+
+/**
+ * Upload the CV PDF. It is stored as cv/<name>.pdf and served by the site itself at
+ * /<name>.pdf (see vercel.json), so the public link is yourdomain/<name>.pdf.
+ */
+export async function uploadCv(file: File, fileName: string): Promise<string> {
+  const name = cvFileName(fileName);
+  if (name.toLowerCase() === "resume.pdf") throw new Error('"resume.pdf" is the built-in file\'s name. Pick another name.');
+  const { error } = await adminClient.storage
+    .from("content")
+    .upload(`cv/${name}`, file, { contentType: "application/pdf", upsert: true, cacheControl: "60" });
+  if (error) throw storageError(error);
+  return `/${name}`;
 }
 
 export type AdminData = {

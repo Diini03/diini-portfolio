@@ -94,33 +94,9 @@ export type Post = {
 /* CV                                                                  */
 /* ------------------------------------------------------------------ */
 
-export interface CVLink { label: string; href: string }
-export interface CVExperience { role: string; company: string; location?: string; start: string; end: string; bullets: string[] }
-export interface CVProject { name: string; stack: string; url?: string; bullets: string[] }
-export interface CVEducation { degree: string; school: string; start: string; end: string; notes?: string }
-export interface CVCert { title: string; url?: string }
-export interface CVSkillGroup { label: string; items: string[] }
-export interface CVReference { name: string; title: string; org: string; phone?: string; email?: string }
-export interface CVLanguage { name: string; level: string }
-
 export interface CVData {
-  name: string;
-  title: string;
-  location: string;
-  email: string;
-  phone: string;
-  /** Downloadable PDF. Empty = the file shipped with the site. */
+  /** Site path of the uploaded CV PDF, e.g. "/Diini-Kahiye-CV.pdf". Empty = the file shipped with the site. */
   resumeUrl?: string;
-  links: CVLink[];
-  summary: string;
-  skills: CVSkillGroup[];
-  experience: CVExperience[];
-  projects: CVProject[];
-  education: CVEducation[];
-  certifications: CVCert[];
-  professionalDevelopment: { title: string; body: string }[];
-  languages: CVLanguage[];
-  references: CVReference[];
 }
 
 /* ------------------------------------------------------------------ */

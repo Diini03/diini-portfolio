@@ -9,7 +9,7 @@ export const NAV: { group: string; items: { id: AdminView; label: string; icon: 
     items: [
       { id: "projects", label: "Projects", icon: FolderKanban },
       { id: "posts", label: "Writing", icon: PenSquare },
-      { id: "cv", label: "CV & Experience", icon: FileText },
+      { id: "cv", label: "CV (PDF)", icon: FileText },
     ],
   },
   {

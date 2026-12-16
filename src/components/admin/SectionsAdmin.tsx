@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { ExternalLink } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Copy, ExternalLink, FileText, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
-import { saveSection, sectionValue, useAdminData, useRefresh } from "./api";
+import { STORAGE_PROMPT, cvFileName, isStoragePublic, saveSection, sectionValue, uploadCv, useAdminData, useRefresh } from "./api";
 import { useDraft } from "./draft";
-import { Area, Field, FileInput, ImageInput, ListEditor, PageTitle, Panel, SaveBar, Select, StringList, Tags, Text, formatHint } from "./ui";
+import { Area, Btn, Field, ImageInput, ListEditor, PageTitle, Panel, SaveBar, Select, StringList, Tags, Text, formatHint } from "./ui";
 import { STAT_COLORS, STAT_ICONS, type SectionKey, type SiteContent } from "@/content/types";
 import { slugify } from "@/content/helpers";
 
@@ -38,195 +38,127 @@ const ViewLink = ({ to }: { to: string }) => (
 /* ------------------------------------------------------------------ */
 
 export function CvAdmin() {
-  const s = useSection("cv");
-  const cv = s.draft;
+  const { data } = useAdminData();
+  const refresh = useRefresh();
+  const current = sectionValue(data, "cv").resumeUrl || "";
+  const [file, setFile] = useState<File | null>(null);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [needsStorage, setNeedsStorage] = useState(false);
+  useEffect(() => {
+    isStoragePublic().then((ok) => setNeedsStorage(!ok));
+  }, []);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const site = typeof window !== "undefined" ? window.location.origin : "";
+  const fullLink = (path: string) => (path.startsWith("/") ? `${site}${path}` : path);
+  const liveLink = current ? fullLink(current) : `${site}/resume.pdf`;
+  const nextName = cvFileName(name || file?.name || "");
+
+  const publish = async (resumeUrl: string) => {
+    await saveSection("cv", { resumeUrl });
+    await refresh();
+  };
+
+  const upload = async () => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      const path = await uploadCv(file, nextName);
+      await publish(path);
+      setFile(null);
+      setName("");
+      toast.success(`CV is live at ${fullLink(path)}`);
+    } catch (e) {
+      toast.error(`Upload failed: ${(e as Error).message}`);
+    }
+    setBusy(false);
+  };
+
+  const useBuiltIn = async () => {
+    setBusy(true);
+    try {
+      await publish("");
+      toast.success("Using the built-in resume.pdf again");
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+    setBusy(false);
+  };
+
+  const copy = (text: string) => {
+    navigator.clipboard.writeText(text).then(() => toast.success("Copied"));
+  };
+
   return (
     <div>
-      <PageTitle title="CV & Experience" subtitle="Everything on the /cv page, plus the PDF people download." actions={<ViewLink to="/cv" />} />
+      <PageTitle title="CV (PDF)" subtitle="The file people get when they click the CV / Resume buttons on your site." />
       <div className="space-y-6">
-        <Panel title="Header">
-          <div className="grid sm:grid-cols-2 gap-4">
-            <Field label="Name"><Text value={cv.name} onChange={(v) => s.patch({ name: v })} /></Field>
-            <Field label="Headline"><Text value={cv.title} onChange={(v) => s.patch({ title: v })} /></Field>
-            <Field label="Location"><Text value={cv.location} onChange={(v) => s.patch({ location: v })} /></Field>
-            <Field label="Email"><Text value={cv.email} onChange={(v) => s.patch({ email: v })} /></Field>
-            <Field label="Phone"><Text value={cv.phone} onChange={(v) => s.patch({ phone: v })} /></Field>
-          </div>
-          <FileInput
-            label="CV file (PDF)"
-            accept="application/pdf"
-            value={cv.resumeUrl}
-            onChange={(v) => s.patch({ resumeUrl: v })}
-            emptyText="Using the PDF built into the site. Upload a new one to replace it everywhere."
-          />
-          <div>
-            <span className="block text-xs font-medium text-foreground/80 mb-1.5">Links</span>
-            <ListEditor
-              items={cv.links}
-              onChange={(v) => s.patch({ links: v })}
-              title={(l) => l.label}
-              create={() => ({ label: "", href: "https://" })}
-              addLabel="Add link"
-              render={(l, set) => (
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <Field label="Label"><Text value={l.label} onChange={(v) => set({ label: v })} /></Field>
-                  <Field label="URL"><Text value={l.href} onChange={(v) => set({ href: v })} /></Field>
-                </div>
-              )}
-            />
+        {needsStorage && (
+          <Panel title="One-time setup needed" description="File storage is private right now, so an uploaded CV couldn't open for visitors. Paste this into the Lovable chat once, wait for it to finish, then reload this page.">
+            <div className="rounded-lg border border-border/70 bg-background/40 p-3 text-sm">{STORAGE_PROMPT}</div>
+            <Btn variant="outline" onClick={() => copy(STORAGE_PROMPT)} className="mt-3"><Copy className="w-4 h-4" /> Copy message</Btn>
+          </Panel>
+        )}
+        <Panel title="Live CV" description="Every CV button on the site opens this link.">
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border/70 bg-background/40 p-3">
+            <FileText className="w-5 h-5 text-primary shrink-0" />
+            <div className="min-w-0 flex-1">
+              <div className="text-sm font-medium break-all">{liveLink}</div>
+              <div className="text-xs text-muted-foreground">{current ? "Uploaded from the admin" : "Built-in file that ships with the site"}</div>
+            </div>
+            <Btn variant="outline" onClick={() => copy(liveLink)} className="!py-1.5 !text-xs"><Copy className="w-3.5 h-3.5" /> Copy</Btn>
+            <a href={liveLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-primary hover:border-primary/50">
+              <ExternalLink className="w-3.5 h-3.5" /> Open
+            </a>
+            {current && (
+              <Btn variant="ghost" disabled={busy} onClick={useBuiltIn} className="!py-1.5 !text-xs hover:!text-destructive">Use built-in file</Btn>
+            )}
           </div>
         </Panel>
 
-        <Panel title="Professional summary">
-          <Area rows={6} value={cv.summary} onChange={(v) => s.patch({ summary: v })} />
-        </Panel>
-
-        <Panel title="Experience" description="Newest first. Each job has its own bullet points.">
-          <ListEditor
-            items={cv.experience}
-            onChange={(v) => s.patch({ experience: v })}
-            title={(j) => [j.role, j.company].filter(Boolean).join(" · ")}
-            create={() => ({ role: "", company: "", start: "", end: "Present", bullets: [""] })}
-            addLabel="Add job"
-            render={(j, set) => (
+        <Panel title="Upload a new CV" description="Pick a PDF, check the link name, then publish. Uploading with the same name replaces the old file, so the link stays the same.">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <Btn variant="outline" disabled={busy} onClick={() => fileRef.current?.click()}>
+                <Upload className="w-4 h-4" /> {file ? "Choose another PDF" : "Choose PDF"}
+              </Btn>
+              {file && <span className="text-sm text-muted-foreground break-all">{file.name} · {(file.size / 1024 / 1024).toFixed(1)} MB</span>}
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/pdf,.pdf"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!f) return;
+                  if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") {
+                    toast.error("Please choose a PDF file");
+                    return;
+                  }
+                  setFile(f);
+                  setName(cvFileName(f.name));
+                }}
+              />
+            </div>
+            {file && (
               <>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <Field label="Role"><Text value={j.role} onChange={(v) => set({ role: v })} /></Field>
-                  <Field label="Organization"><Text value={j.company} onChange={(v) => set({ company: v })} /></Field>
-                  <Field label="Start" hint="e.g. Jun 2025"><Text value={j.start} onChange={(v) => set({ start: v })} /></Field>
-                  <Field label="End" hint="e.g. Present"><Text value={j.end} onChange={(v) => set({ end: v })} /></Field>
+                <Field label="Link name" hint="Letters, numbers and dashes. .pdf is added for you.">
+                  <Text value={name} onChange={setName} placeholder="Diini-Kahiye-CV.pdf" />
+                </Field>
+                <div className="rounded-lg bg-primary/5 border border-primary/20 px-3 py-2 text-sm">
+                  People will open: <span className="font-medium text-primary break-all">{site}/{nextName}</span>
                 </div>
-                <Field label="What you did"><StringList multiline items={j.bullets} onChange={(v) => set({ bullets: v })} addLabel="Add bullet" /></Field>
+                <Btn variant="primary" disabled={busy || needsStorage} onClick={upload}>
+                  {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />} Upload &amp; publish
+                </Btn>
               </>
             )}
-          />
+          </div>
         </Panel>
 
-        <Panel title="Skills">
-          <ListEditor
-            items={cv.skills}
-            onChange={(v) => s.patch({ skills: v })}
-            title={(g) => `${g.label} (${g.items.length})`}
-            create={() => ({ label: "", items: [] })}
-            addLabel="Add skill group"
-            render={(g, set) => (
-              <>
-                <Field label="Group name"><Text value={g.label} onChange={(v) => set({ label: v })} /></Field>
-                <Field label="Skills"><Tags value={g.items} onChange={(v) => set({ items: v })} /></Field>
-              </>
-            )}
-          />
-        </Panel>
-
-        <Panel title="Selected projects (on the CV)">
-          <ListEditor
-            items={cv.projects}
-            onChange={(v) => s.patch({ projects: v })}
-            title={(p) => p.name}
-            create={() => ({ name: "", stack: "", bullets: [""] })}
-            addLabel="Add project"
-            render={(p, set) => (
-              <>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <Field label="Name"><Text value={p.name} onChange={(v) => set({ name: v })} /></Field>
-                  <Field label="Stack" hint="e.g. Power BI · DAX"><Text value={p.stack} onChange={(v) => set({ stack: v })} /></Field>
-                </div>
-                <Field label="Bullets"><StringList multiline items={p.bullets} onChange={(v) => set({ bullets: v })} addLabel="Add bullet" /></Field>
-              </>
-            )}
-          />
-        </Panel>
-
-        <Panel title="Education">
-          <ListEditor
-            items={cv.education}
-            onChange={(v) => s.patch({ education: v })}
-            title={(e) => [e.degree, e.school].filter(Boolean).join(" · ")}
-            create={() => ({ degree: "", school: "", start: "", end: "" })}
-            addLabel="Add education"
-            render={(e, set) => (
-              <>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <Field label="Degree"><Text value={e.degree} onChange={(v) => set({ degree: v })} /></Field>
-                  <Field label="School"><Text value={e.school} onChange={(v) => set({ school: v })} /></Field>
-                  <Field label="Start"><Text value={e.start} onChange={(v) => set({ start: v })} /></Field>
-                  <Field label="End"><Text value={e.end} onChange={(v) => set({ end: v })} /></Field>
-                </div>
-                <Field label="Notes"><Area rows={2} value={e.notes} onChange={(v) => set({ notes: v })} /></Field>
-              </>
-            )}
-          />
-        </Panel>
-
-        <Panel title="Certifications (on the CV)">
-          <ListEditor
-            items={cv.certifications}
-            onChange={(v) => s.patch({ certifications: v })}
-            title={(c) => c.title}
-            create={() => ({ title: "" })}
-            addLabel="Add certification"
-            render={(c, set) => (
-              <div className="grid sm:grid-cols-2 gap-4">
-                <Field label="Title"><Text value={c.title} onChange={(v) => set({ title: v })} /></Field>
-                <Field label="Link (optional)"><Text value={c.url} onChange={(v) => set({ url: v || undefined })} /></Field>
-              </div>
-            )}
-          />
-        </Panel>
-
-        <Panel title="Professional development">
-          <ListEditor
-            items={cv.professionalDevelopment}
-            onChange={(v) => s.patch({ professionalDevelopment: v })}
-            title={(p) => p.title}
-            create={() => ({ title: "", body: "" })}
-            addLabel="Add item"
-            render={(p, set) => (
-              <>
-                <Field label="Title"><Text value={p.title} onChange={(v) => set({ title: v })} /></Field>
-                <Field label="Description"><Area rows={3} value={p.body} onChange={(v) => set({ body: v })} /></Field>
-              </>
-            )}
-          />
-        </Panel>
-
-        <div className="grid lg:grid-cols-2 gap-6">
-          <Panel title="Languages">
-            <ListEditor
-              items={cv.languages}
-              onChange={(v) => s.patch({ languages: v })}
-              title={(l) => `${l.name} — ${l.level}`}
-              create={() => ({ name: "", level: "" })}
-              addLabel="Add language"
-              render={(l, set) => (
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <Field label="Language"><Text value={l.name} onChange={(v) => set({ name: v })} /></Field>
-                  <Field label="Level"><Text value={l.level} onChange={(v) => set({ level: v })} /></Field>
-                </div>
-              )}
-            />
-          </Panel>
-          <Panel title="References">
-            <ListEditor
-              items={cv.references}
-              onChange={(v) => s.patch({ references: v })}
-              title={(r) => r.name}
-              create={() => ({ name: "", title: "", org: "" })}
-              addLabel="Add reference"
-              render={(r, set) => (
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <Field label="Name"><Text value={r.name} onChange={(v) => set({ name: v })} /></Field>
-                  <Field label="Job title"><Text value={r.title} onChange={(v) => set({ title: v })} /></Field>
-                  <Field label="Organization"><Text value={r.org} onChange={(v) => set({ org: v })} /></Field>
-                  <Field label="Phone"><Text value={r.phone} onChange={(v) => set({ phone: v })} /></Field>
-                  <Field label="Email"><Text value={r.email} onChange={(v) => set({ email: v })} /></Field>
-                </div>
-              )}
-            />
-          </Panel>
-        </div>
       </div>
-      <SaveBar dirty={s.dirty} saving={s.saving} onSave={s.save} onReset={s.reset} />
     </div>
   );
 }

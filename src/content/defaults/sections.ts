@@ -1,8 +1,7 @@
 import type { AboutContent, CVData, GalleryContent, HomeContent } from "../types";
-import { cv } from "@/data/cv";
 import { dashboards, photos } from "@/data/dashboards";
 
-export const defaultCv: CVData = { ...cv, resumeUrl: "" };
+export const defaultCv: CVData = { resumeUrl: "" };
 
 export const defaultAbout: AboutContent = {
   bio: [
