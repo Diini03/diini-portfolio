@@ -32,6 +32,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           category?: string
@@ -86,6 +87,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           category?: string
@@ -128,6 +130,7 @@ export type Database = {
           total_clicks: number
           total_views: number
         }
+        ComputedFields: never
         Insert: {
           id?: number
           total_clicks?: number
@@ -149,6 +152,7 @@ export type Database = {
           subscribed: boolean
           unsubscribe_token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -173,6 +177,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -193,6 +198,7 @@ export type Database = {
           updated_at: string
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           click_count?: number
           created_at?: string
@@ -222,13 +228,16 @@ export type Database = {
         Returns: boolean
       }
       increment_site_views: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           total_clicks: number
           total_views: number
         }[]
       }
-      increment_total_clicks: { Args: never; Returns: number }
+      increment_total_clicks: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       increment_visitor_clicks: {
         Args: { p_visitor_id: string }
         Returns: number
