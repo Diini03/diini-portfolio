@@ -78,18 +78,9 @@ export default function Blog() {
           </p>
         </div>
 
-        <div className="relative mb-5">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search posts, topics, tags…"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-3 bg-secondary/40 border border-border/60 rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/40 transition-all"
-          />
-        </div>
-
-        <div className="flex flex-wrap gap-2 mb-10">
+        {/* One compact toolbar: topics (scroll sideways on phones) + search */}
+        <div className="flex flex-col-reverse md:flex-row md:items-center gap-3 mb-10">
+        <div className="flex gap-2 overflow-x-auto md:flex-wrap md:overflow-visible -mx-6 px-6 md:mx-0 md:px-0 pb-1 md:pb-0 flex-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {categories.map((category) => {
             const count = category === "all" ? allPosts.length : allPosts.filter((p) => p.category === category).length;
             const isActive = activeCategory === category;
@@ -97,7 +88,7 @@ export default function Blog() {
               <button
                 key={category}
                 onClick={() => setActiveCategory(category)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full border transition-all capitalize font-medium ${
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-full border transition-all capitalize font-medium ${
                   isActive
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-border/60 bg-transparent text-muted-foreground hover:text-foreground hover:border-border"
@@ -108,6 +99,18 @@ export default function Blog() {
               </button>
             );
           })}
+        </div>
+        <div className="relative md:w-64 shrink-0">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <input
+            type="search"
+            placeholder="Search posts…"
+            aria-label="Search posts"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-3 py-2 bg-secondary/40 border border-border/60 rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/40 transition-all"
+          />
+        </div>
         </div>
 
         {featured && <FeaturedPost post={featured} />}
