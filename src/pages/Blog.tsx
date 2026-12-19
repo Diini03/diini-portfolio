@@ -80,7 +80,7 @@ export default function Blog() {
 
         {/* One compact toolbar: topics (scroll sideways on phones) + search */}
         <div className="flex flex-col-reverse md:flex-row md:items-center gap-3 mb-10">
-        <div className="flex gap-2 overflow-x-auto md:flex-wrap md:overflow-visible -mx-6 px-6 md:mx-0 md:px-0 pb-1 md:pb-0 flex-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex gap-1.5 overflow-x-auto md:flex-wrap md:overflow-visible -mx-6 px-6 md:mx-0 md:px-0 pb-1 md:pb-0 flex-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {categories.map((category) => {
             const count = category === "all" ? allPosts.length : allPosts.filter((p) => p.category === category).length;
             const isActive = activeCategory === category;
@@ -100,7 +100,7 @@ export default function Blog() {
             );
           })}
         </div>
-        <div className="relative md:w-64 shrink-0">
+        <div className="relative md:w-48 shrink-0">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="search"
