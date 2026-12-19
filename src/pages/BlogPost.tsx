@@ -71,7 +71,8 @@ export default function BlogPost() {
           author: { "@type": "Person", name: "Diini Kahiye" },
         }}
       />
-      <div className={`${isCarousel || hasBlocks ? "max-w-4xl" : "max-w-2xl"} mx-auto px-4 sm:px-6 py-12`}>
+      {/* ~70–80 characters per line: comfortable for long reads */}
+      <div className={`${isCarousel || hasBlocks ? "max-w-3xl" : "max-w-2xl"} mx-auto px-5 sm:px-6 py-12`}>
         <Link
           to="/blog"
           className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-10"
