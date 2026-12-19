@@ -1,9 +1,11 @@
+import { useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Calendar, Clock, Tag, ExternalLink, Lightbulb, BookOpen } from "lucide-react";
 import { SubstackIcon } from "@/components/SubstackIcon";
 import { SubscribeForm } from "@/components/SubscribeForm";
 import { SUBSTACK_URL } from "@/lib/links";
 import { EditorialArticle } from "@/components/blog/EditorialArticle";
+import { ReadingProgress } from "@/components/blog/ReadingProgress";
 import { RichBody } from "@/components/RichBody";
 import { Seo } from "@/components/Seo";
 import { useContent } from "@/content/useContent";
@@ -13,6 +15,7 @@ export default function BlogPost() {
   const { slug } = useParams();
   const { content } = useContent();
   const post = content.posts.find((p) => p.slug === slug);
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   if (!post) {
     return (
@@ -114,7 +117,8 @@ export default function BlogPost() {
         </div>
 
         {/* Body */}
-        <div className="mb-12">
+        <ReadingProgress target={bodyRef} />
+        <div className="mb-12" ref={bodyRef}>
           {isCarousel && post.cover_url && !post.blocks.some((b) => "src" in b && b.src === post.cover_url) && (
             <figure className="mb-8">
               <img
