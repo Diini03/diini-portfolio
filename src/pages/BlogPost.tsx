@@ -3,10 +3,10 @@ import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Calendar, Clock, Tag, ExternalLink, Lightbulb, BookOpen } from "lucide-react";
 import { SubstackIcon } from "@/components/SubstackIcon";
 import { SubscribeForm } from "@/components/SubscribeForm";
-import { SUBSTACK_URL } from "@/lib/links";
 import { EditorialArticle } from "@/components/blog/EditorialArticle";
 import { ReadingProgress } from "@/components/blog/ReadingProgress";
 import { TableOfContents } from "@/components/blog/TableOfContents";
+import { RelatedPosts } from "@/components/blog/RelatedPosts";
 import { RichBody } from "@/components/RichBody";
 import { Seo } from "@/components/Seo";
 import { useContent } from "@/content/useContent";
@@ -220,25 +220,10 @@ export default function BlogPost() {
           </a>
         )}
 
-        <SubscribeForm source="blog-post" className="mb-4" />
+        <RelatedPosts current={post} posts={content.posts} />
 
-        <a
-          href={SUBSTACK_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group flex items-center justify-between gap-4 mb-10 px-5 py-4 rounded-lg border border-border/60 bg-secondary/30 hover:border-primary/40 transition-colors"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <SubstackIcon className="w-5 h-5 text-primary shrink-0" />
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-foreground">Get posts by email</p>
-              <p className="text-xs text-muted-foreground truncate">
-                I write these on Substack too — new pieces land straight in your inbox.
-              </p>
-            </div>
-          </div>
-          <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
-        </a>
+        <SubscribeForm source="blog-post" className="mb-10" />
+
 
         {d.references && d.references.length > 0 && (
           <div className="rounded-xl border border-border/60 bg-secondary/30 p-6 mb-10">
