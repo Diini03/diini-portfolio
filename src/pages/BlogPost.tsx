@@ -153,13 +153,14 @@ export default function BlogPost() {
         {tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-10">
             {tags.map((tag) => (
-              <span
+              <Link
                 key={tag}
-                className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono bg-secondary/60 text-muted-foreground rounded"
+                to={`/blog?tag=${encodeURIComponent(tag)}`}
+                className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono bg-secondary/60 text-muted-foreground rounded hover:text-primary hover:bg-primary/10 transition-colors"
               >
                 <Tag className="w-2.5 h-2.5" />
                 {tag}
-              </span>
+              </Link>
             ))}
           </div>
         )}

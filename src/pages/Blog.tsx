@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft, Search } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Search, Tag, X } from "lucide-react";
 import { Seo } from "@/components/Seo";
 import { SubstackIcon } from "@/components/SubstackIcon";
 import { SUBSTACK_URL } from "@/lib/links";
@@ -22,6 +22,10 @@ export default function Blog() {
   }, [allPosts, content.settings.postCategories]);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
+  // ?tag=sql — set by the tag links on each post
+  const [params, setParams] = useSearchParams();
+  const activeTag = params.get("tag");
+  const clearTag = () => setParams((prev) => { prev.delete("tag"); return prev; }, { replace: true });
 
   const filteredPosts = useMemo(() => {
     const q = searchQuery.toLowerCase();
@@ -32,12 +36,13 @@ export default function Blog() {
         post.excerpt.toLowerCase().includes(q) ||
         tags.some((tag) => tag.toLowerCase().includes(q));
       const matchesCategory = activeCategory === "all" || post.category === activeCategory;
-      return matchesSearch && matchesCategory;
+      const matchesTag = !activeTag || tags.some((t) => t.toLowerCase() === activeTag.toLowerCase());
+      return matchesSearch && matchesCategory && matchesTag;
     });
-  }, [searchQuery, activeCategory, allPosts]);
+  }, [searchQuery, activeCategory, activeTag, allPosts]);
 
   // With no search or filter, the newest post gets the big card and the rest follow.
-  const browsing = !searchQuery && activeCategory === "all";
+  const browsing = !searchQuery && activeCategory === "all" && !activeTag;
   const featured = browsing ? filteredPosts[0] : undefined;
   const gridPosts = featured ? filteredPosts.slice(1) : filteredPosts;
 
@@ -113,6 +118,20 @@ export default function Blog() {
         </div>
         </div>
 
+        {activeTag && (
+          <div className="flex items-center gap-2 mb-6 text-sm text-muted-foreground">
+            Posts tagged
+            <button
+              type="button"
+              onClick={clearTag}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-primary/10 text-primary font-mono text-xs hover:bg-primary/20 transition-colors"
+              aria-label={`Remove the ${activeTag} filter`}
+            >
+              <Tag className="w-3 h-3" /> {activeTag} <X className="w-3 h-3" />
+            </button>
+          </div>
+        )}
+
         {featured && <FeaturedPost post={featured} />}
 
         {filteredPosts.length > 0 ? (
@@ -131,6 +150,7 @@ export default function Blog() {
               onClick={() => {
                 setSearchQuery("");
                 setActiveCategory("all");
+                clearTag();
               }}
               className="mt-4 text-primary hover:underline text-sm"
             >
