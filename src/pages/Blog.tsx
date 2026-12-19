@@ -66,13 +66,10 @@ export default function Blog() {
               Subscribe on Substack
             </a>
           </div>
-          <p className="text-muted-foreground max-w-2xl">
-            Notes, essays, and short reads on data, machine learning, and the craft of turning information into decisions.
-            Everything I publish also goes out on Substack — get it straight to your inbox.
+          <p className="text-muted-foreground max-w-xl">
+            Short, practical reads on data, machine learning and analytics.
           </p>
         </div>
-
-        <SubscribeForm source="blog" className="mb-8" />
 
         <div className="relative mb-5">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -194,6 +191,9 @@ export default function Blog() {
             </button>
           </div>
         )}
+
+        {/* Newsletter comes after the reading, not before it */}
+        <SubscribeForm source="blog" className="mt-16" />
       </div>
     </div>
   );
