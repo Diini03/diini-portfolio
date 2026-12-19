@@ -5,6 +5,7 @@ import { Seo } from "@/components/Seo";
 import { SubstackIcon } from "@/components/SubstackIcon";
 import { SUBSTACK_URL } from "@/lib/links";
 import { SubscribeForm } from "@/components/SubscribeForm";
+import { FeaturedPost } from "@/components/blog/FeaturedPost";
 import { useContent } from "@/content/useContent";
 import { labelize, postReadTime, sortPosts } from "@/content/helpers";
 
@@ -33,6 +34,11 @@ export default function Blog() {
       return matchesSearch && matchesCategory;
     });
   }, [searchQuery, activeCategory, allPosts]);
+
+  // With no search or filter, the newest post gets the big card and the rest follow.
+  const browsing = !searchQuery && activeCategory === "all";
+  const featured = browsing ? filteredPosts[0] : undefined;
+  const gridPosts = featured ? filteredPosts.slice(1) : filteredPosts;
 
   return (
     <div className="min-h-screen animate-fade-in overflow-hidden">
@@ -103,9 +109,11 @@ export default function Blog() {
           })}
         </div>
 
+        {featured && <FeaturedPost post={featured} />}
+
         {filteredPosts.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredPosts.map((post, index) => {
+            {gridPosts.map((post, index) => {
               const dateLabel = new Date(post.published_at).toLocaleDateString("en-US", {
                 month: "short",
                 day: "numeric",
