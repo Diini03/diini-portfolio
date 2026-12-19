@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Quote, TrendingUp, Lightbulb, ZoomIn } from "lucide-react";
 import { Lightbox } from "./Lightbox";
+import { slugify } from "@/content/helpers";
 
 /**
  * Editorial block system for LinkedIn carousel posts.
@@ -86,7 +87,7 @@ function BlockRenderer({
 
     case "heading":
       return (
-        <h2 className="font-serif text-2xl font-bold text-foreground mt-4 mb-1 tracking-tight border-b border-border/50 pb-2">
+        <h2 id={slugify(block.text)} className="scroll-mt-24 font-serif text-2xl font-bold text-foreground mt-4 mb-1 tracking-tight border-b border-border/50 pb-2">
           {block.text}
         </h2>
       );

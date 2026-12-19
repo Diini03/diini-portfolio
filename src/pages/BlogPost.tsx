@@ -6,6 +6,7 @@ import { SubscribeForm } from "@/components/SubscribeForm";
 import { SUBSTACK_URL } from "@/lib/links";
 import { EditorialArticle } from "@/components/blog/EditorialArticle";
 import { ReadingProgress } from "@/components/blog/ReadingProgress";
+import { TableOfContents } from "@/components/blog/TableOfContents";
 import { RichBody } from "@/components/RichBody";
 import { Seo } from "@/components/Seo";
 import { useContent } from "@/content/useContent";
@@ -144,6 +145,7 @@ export default function BlogPost() {
               className="w-full max-h-96 object-cover rounded-lg border border-border/60 mb-8"
             />
           )}
+          {hasBlocks && <TableOfContents blocks={post.blocks} />}
           {hasBlocks ? <EditorialArticle blocks={post.blocks} /> : <RichBody text={post.body} />}
         </div>
 
