@@ -8,7 +8,6 @@ import ScrollToTop from "@/components/layout/ScrollToTop";
 import Home from "@/pages/Home";
 import About from "@/pages/About";
 import Projects from "@/pages/Projects";
-import ProjectDetail from "@/pages/ProjectDetail";
 import Dashboards from "@/pages/Dashboards";
 import Contact from "@/pages/Contact";
 import Blog from "@/pages/Blog";
@@ -19,6 +18,9 @@ import { ADMIN_PATH } from "@/lib/adminPath";
 
 // The admin panel is only for the site owner; keep it out of the visitor bundle.
 const Admin = lazy(() => import("@/pages/Admin"));
+
+// Project pages carry the code highlighter, which is large; load it only when one is opened.
+const ProjectDetail = lazy(() => import("@/pages/ProjectDetail"));
 
 const queryClient = new QueryClient();
 
@@ -34,7 +36,7 @@ const App = () => (
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
             <Route path="/projects" element={<Projects />} />
-            <Route path="/projects/:id" element={<ProjectDetail />} />
+            <Route path="/projects/:id" element={<Suspense fallback={<div className="min-h-screen" aria-busy="true" />}><ProjectDetail /></Suspense>} />
             <Route path="/dashboards" element={<Dashboards />} />
 
             <Route path="/contact" element={<Contact />} />
