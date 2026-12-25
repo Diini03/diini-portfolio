@@ -285,6 +285,15 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    /* Jump straight to the end state for people who turn animations off */
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
     .animate-hex-draw,
     .animate-hex-spin,
     .animate-mono-in,
