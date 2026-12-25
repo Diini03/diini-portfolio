@@ -14,6 +14,7 @@ const NotFound = () => {
   return (
     <div className="min-h-screen bg-background bg-grid flex items-center justify-center px-6">
       <Seo
+        noindex
         title="404 — Page not found | Diini Kahiye"
         description="This route does not exist on Diini Kahiye's portfolio. Head back to the homepage, projects, or writing."
       />

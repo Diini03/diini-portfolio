@@ -7,6 +7,8 @@ interface SeoProps {
   path?: string;
   type?: "website" | "article";
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Ask search engines not to list this page (missing pages). */
+  noindex?: boolean;
 }
 
 const SITE = "https://www.diinikahiye.online";
@@ -24,7 +26,7 @@ function setMeta(attr: "name" | "property", key: string, content: string) {
 /**
  * Lightweight head manager: title, description, canonical, OG/Twitter and JSON-LD.
  */
-export function Seo({ title, description, path, type = "website", jsonLd }: SeoProps) {
+export function Seo({ title, description, path, type = "website", jsonLd, noindex = false }: SeoProps) {
   useEffect(() => {
     const url = `${SITE}${path ?? window.location.pathname}`;
 
@@ -55,10 +57,19 @@ export function Seo({ title, description, path, type = "website", jsonLd }: SeoP
       document.head.appendChild(script);
     }
 
+    let robots: HTMLMetaElement | null = null;
+    if (noindex) {
+      robots = document.createElement("meta");
+      robots.name = "robots";
+      robots.content = "noindex";
+      document.head.appendChild(robots);
+    }
+
     return () => {
       script?.remove();
+      robots?.remove();
     };
-  }, [title, description, path, type, jsonLd]);
+  }, [title, description, path, type, jsonLd, noindex]);
 
   return null;
 }
