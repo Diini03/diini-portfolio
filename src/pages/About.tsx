@@ -135,7 +135,7 @@ export default function About() {
           <div className="grid sm:grid-cols-2 gap-6">
             {certifications.map((cert, index) => {
               const isLinked = !!cert.url;
-              const Wrapper: any = isLinked ? "a" : "div";
+              const Wrapper: React.ElementType = isLinked ? "a" : "div";
               const wrapperProps = isLinked
                 ? {
                     href: cert.url!,

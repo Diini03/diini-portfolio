@@ -144,7 +144,7 @@ export function CompactClickCounter() {
                   <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full border-2 border-primary animate-ripple" />
                   <span
                     className="absolute left-1/2 top-1/2 w-1.5 h-1.5 rounded-full bg-primary animate-spark"
-                    style={{ ["--spark-angle" as any]: `${b.angle}deg` }}
+                    style={{ "--spark-angle": `${b.angle}deg` } as React.CSSProperties}
                   />
                 </span>
               ))}

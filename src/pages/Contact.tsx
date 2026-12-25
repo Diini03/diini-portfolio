@@ -79,10 +79,10 @@ export default function Contact() {
       });
       
       setFormData({ name: "", email: "", message: "" });
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: "Error",
-        description: error.message || "Failed to send message. Please try again later.",
+        description: (error instanceof Error && error.message) || "Failed to send message. Please try again later.",
         variant: "destructive",
       });
     } finally {

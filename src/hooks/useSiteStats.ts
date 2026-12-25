@@ -42,7 +42,8 @@ export function useSiteStats() {
         // (still pings the database every load, keeping it active).
         const SESSION_KEY = "site_view_counted";
         const alreadyCounted = sessionStorage.getItem(SESSION_KEY) === "1";
-        let viewData: any = null;
+        type StatsRow = { total_views: number; total_clicks: number };
+        let viewData: StatsRow | StatsRow[] | null = null;
         if (!alreadyCounted) {
           const { data, error } = await supabase.rpc("increment_site_views");
           if (error) console.error("Error incrementing views:", error);
