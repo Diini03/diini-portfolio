@@ -3,7 +3,6 @@ import { Outlet, useLocation } from "react-router-dom";
 import { Navigation } from "./Navigation";
 import { PageTransition } from "./PageTransition";
 import { SplashScreen } from "./SplashScreen";
-import ScrollToTop from "./ScrollToTop";
 import { Footer } from "./Footer";
 import { SocialRail } from "./SocialRail";
 import { useContentReady } from "@/content/useContent";
@@ -32,7 +31,6 @@ export default function Layout() {
       >
         Skip to content
       </a>
-      <ScrollToTop />
       <Navigation onLogoClick={triggerSplash} />
       <SocialRail />
       <main id="main-content" className="pt-14 flex-1">
