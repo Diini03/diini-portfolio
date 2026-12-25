@@ -22,6 +22,7 @@ export default function BlogPost() {
   if (!post) {
     return (
       <div className="min-h-screen flex items-center justify-center animate-fade-in">
+        <Seo noindex title="Post not found | Diini Kahiye" description="This article doesn't exist or has moved." />
         <div className="text-center">
           <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-secondary/50 flex items-center justify-center">
             <BookOpen className="w-8 h-8 text-muted-foreground" />

@@ -26,6 +26,7 @@ export default function ProjectDetail() {
   if (!project) {
     return (
       <div className="min-h-screen flex items-center justify-center">
+        <Seo noindex title="Project not found | Diini Kahiye" description="This project doesn't exist or has moved." />
         <div className="text-center">
           <h1 className="text-2xl font-bold text-foreground mb-4">Project not found</h1>
           <Link to="/projects" className="text-primary hover:underline">
